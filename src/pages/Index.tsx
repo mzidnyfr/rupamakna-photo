@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, Shield, Zap, MessageSquare, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MadeWithDyad } from "@/components/made-with-dyad";
+import Pricing from '@/components/Pricing';
 
 const Index = () => {
   return (
@@ -22,8 +23,12 @@ const Index = () => {
             <Link to="/dashboard" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Dashboard</Link>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" className="text-sm font-medium">Log in</Button>
-            <Button className="bg-indigo-600 hover:bg-indigo-700 text-sm font-medium">Get Started</Button>
+            <Link to="/auth">
+              <Button variant="ghost" className="text-sm font-medium">Log in</Button>
+            </Link>
+            <Link to="/auth">
+              <Button className="bg-indigo-600 hover:bg-indigo-700 text-sm font-medium">Get Started</Button>
+            </Link>
           </div>
         </div>
       </nav>
@@ -85,6 +90,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Pricing Section */}
+      <Pricing />
 
       <footer className="bg-white border-t py-12">
         <div className="max-w-7xl mx-auto px-4 text-center">

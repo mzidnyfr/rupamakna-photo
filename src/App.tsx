@@ -12,6 +12,7 @@ import Bookings from "./pages/Bookings";
 import Calendar from "./pages/Calendar";
 import ClientGallery from "./pages/PhotoPick/ClientGallery";
 import AdminGalleries from "./pages/PhotoPick/AdminGalleries";
+import AdminGalleryDetail from "./pages/PhotoPick/AdminGalleryDetail";
 import GalleryLogin from "./pages/PhotoPick/GalleryLogin";
 import NotFound from "./pages/NotFound";
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/dashboard/galleries" element={<AdminGalleries />} />
+          <Route path="/dashboard/galleries/:id" element={<AdminGalleryDetail />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/gallery/login" element={<GalleryLogin />} />

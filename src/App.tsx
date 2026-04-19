@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import Settings from "./pages/Settings";
 import Bookings from "./pages/Bookings";
 import Calendar from "./pages/Calendar";
+import ClientGallery from "./pages/PhotoPick/ClientGallery";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/gallery/:id" element={<ClientGallery />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

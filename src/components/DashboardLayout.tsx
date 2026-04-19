@@ -8,7 +8,8 @@ import {
   Zap,
   LogOut,
   Menu,
-  X
+  X,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Bookings', href: '/bookings', icon: Users },
     { name: 'Calendar', href: '/calendar', icon: Calendar },
+    { name: 'Photo Pick', href: '/dashboard/galleries', icon: ImageIcon },
     { name: 'Settings', href: '/settings', icon: Settings },
   ];
 

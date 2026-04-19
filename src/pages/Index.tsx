@@ -18,16 +18,16 @@ const Index = () => {
             <span className="text-xl font-bold tracking-tight">BookFlow</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Features</a>
-            <a href="#pricing" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Pricing</a>
+            <a href="#features" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Fitur</a>
+            <a href="#pricing" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Harga</a>
             <Link to="/dashboard" className="text-sm font-medium text-gray-600 hover:text-indigo-600">Dashboard</Link>
           </div>
           <div className="flex items-center gap-4">
             <Link to="/auth">
-              <Button variant="ghost" className="text-sm font-medium">Log in</Button>
+              <Button variant="ghost" className="text-sm font-medium">Masuk</Button>
             </Link>
             <Link to="/auth">
-              <Button className="bg-indigo-600 hover:bg-indigo-700 text-sm font-medium">Get Started</Button>
+              <Button className="bg-indigo-600 hover:bg-indigo-700 text-sm font-medium">Daftar Sekarang</Button>
             </Link>
           </div>
         </div>
@@ -38,20 +38,20 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto">
             <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 tracking-tight mb-6">
-              Booking automation for <span className="text-indigo-600">creative vendors.</span>
+              Otomasi booking untuk <span className="text-indigo-600">vendor kreatif.</span>
             </h1>
             <p className="text-xl text-gray-600 mb-10 leading-relaxed">
-              The all-in-one platform to manage bookings, sync calendars, generate invoices, and notify clients via WhatsApp automatically.
+              Platform all-in-one untuk mengelola pesanan, sinkronisasi kalender, buat invoice, dan kirim notifikasi WhatsApp secara otomatis.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/book">
                 <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700 h-14 px-8 text-lg">
-                  Try Booking Form
+                  Coba Formulir Booking
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Button size="lg" variant="outline" className="h-14 px-8 text-lg">
-                Watch Demo
+                Lihat Demo
               </Button>
             </div>
           </div>
@@ -68,16 +68,16 @@ const Index = () => {
       <section id="features" className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Everything you need to scale</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">Stop wasting hours on manual admin. Let BookFlow handle the heavy lifting.</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Semua yang Anda butuhkan untuk berkembang</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">Berhenti membuang waktu untuk admin manual. Biarkan BookFlow yang bekerja.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { title: 'Smart Booking', desc: 'Customizable forms that capture exactly what you need.', icon: Calendar },
-              { title: 'Calendar Sync', desc: 'Instant Google Calendar integration for every booking.', icon: Zap },
-              { title: 'Auto Invoicing', desc: 'Professional PDF invoices generated and sent instantly.', icon: Shield },
-              { title: 'WhatsApp Alerts', desc: 'Keep clients informed with automated WhatsApp messages.', icon: MessageSquare },
+              { title: 'Booking Pintar', desc: 'Formulir kustom yang menangkap semua detail yang Anda butuhkan.', icon: Calendar },
+              { title: 'Sinkron Kalender', desc: 'Integrasi Google Calendar instan untuk setiap pesanan baru.', icon: Zap },
+              { title: 'Invoice Otomatis', desc: 'Invoice PDF profesional dibuat dan dikirim dalam sekejap.', icon: Shield },
+              { title: 'Notifikasi WA', desc: 'Kirim pesan WhatsApp otomatis ke klien Anda via Fonnte.', icon: MessageSquare },
             ].map((feature, i) => (
               <div key={i} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
                 <div className="bg-indigo-50 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
@@ -91,7 +91,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Pricing Section */}
       <Pricing />
 
       <footer className="bg-white border-t py-12">
@@ -100,7 +99,7 @@ const Index = () => {
             <Zap className="h-6 w-6 text-indigo-600" />
             <span className="text-xl font-bold">BookFlow</span>
           </div>
-          <p className="text-gray-500 text-sm">© 2024 BookFlow SaaS. All rights reserved.</p>
+          <p className="text-gray-500 text-sm">© 2024 BookFlow SaaS. Hak Cipta Dilindungi.</p>
           <MadeWithDyad />
         </div>
       </footer>

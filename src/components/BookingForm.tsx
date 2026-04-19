@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { showSuccess, showError } from '@/utils/toast';
+import { showSuccess } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 
 const BookingForm = () => {
@@ -17,15 +17,15 @@ const BookingForm = () => {
     clientEmail: '',
     clientPhone: '',
     eventDate: '',
-    eventType: 'Photography',
-    amount: 500
+    eventType: 'Fotografi',
+    amount: 500000
   });
 
   const automationSteps = [
-    { label: 'Saving booking to database...', icon: Loader2 },
-    { label: 'Syncing with Google Calendar...', icon: CalendarCheck },
-    { label: 'Generating PDF Invoice...', icon: FileText },
-    { label: 'Sending WhatsApp notification...', icon: MessageSquare },
+    { label: 'Menyimpan pesanan ke database...', icon: Loader2 },
+    { label: 'Sinkronisasi dengan Google Calendar...', icon: CalendarCheck },
+    { label: 'Membuat Invoice PDF...', icon: FileText },
+    { label: 'Mengirim notifikasi WhatsApp...', icon: MessageSquare },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,7 +33,6 @@ const BookingForm = () => {
     setLoading(true);
     setStep(1);
     
-    // Simulate the automation chain
     for (let i = 0; i < automationSteps.length; i++) {
       setActiveSubStep(i);
       await new Promise(resolve => setTimeout(resolve, 1200));
@@ -41,7 +40,7 @@ const BookingForm = () => {
     
     setStep(2);
     setLoading(false);
-    showSuccess('Booking confirmed and automated!');
+    showSuccess('Pesanan berhasil dikonfirmasi!');
   };
 
   if (step === 1) {
@@ -53,8 +52,8 @@ const BookingForm = () => {
             <Zap className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10 text-indigo-600" />
           </div>
           <div className="text-center">
-            <h3 className="text-xl font-bold text-gray-900">Processing Your Booking</h3>
-            <p className="text-gray-500">Our automation engine is working...</p>
+            <h3 className="text-xl font-bold text-gray-900">Memproses Pesanan Anda</h3>
+            <p className="text-gray-500">Mesin otomasi kami sedang bekerja...</p>
           </div>
           <div className="w-full max-w-xs space-y-4">
             {automationSteps.map((s, i) => (
@@ -89,9 +88,9 @@ const BookingForm = () => {
             <CheckCircle2 className="h-12 w-12 text-green-600" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-gray-900">Booking Confirmed!</h3>
+            <h3 className="text-2xl font-bold text-gray-900">Pesanan Dikonfirmasi!</h3>
             <p className="text-gray-600">
-              Thank you, {formData.clientName}. We've sent your invoice to {formData.clientPhone} via WhatsApp.
+              Terima kasih, {formData.clientName}. Kami telah mengirimkan invoice ke nomor {formData.clientPhone} via WhatsApp.
             </p>
           </div>
           <Button 
@@ -99,7 +98,7 @@ const BookingForm = () => {
             onClick={() => setStep(0)}
             className="mt-4"
           >
-            Make Another Booking
+            Buat Pesanan Lain
           </Button>
         </CardContent>
       </Card>
@@ -109,20 +108,20 @@ const BookingForm = () => {
   return (
     <Card className="w-full max-w-lg mx-auto shadow-xl border-t-4 border-t-indigo-600">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">Book Your Session</CardTitle>
+        <CardTitle className="text-2xl font-bold text-center">Pesan Sesi Anda</CardTitle>
         <CardDescription className="text-center">
-          Fill out the form below to secure your date.
+          Isi formulir di bawah untuk mengamankan tanggal Anda.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="name">Nama Lengkap</Label>
             <div className="relative">
               <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input 
                 id="name" 
-                placeholder="John Doe" 
+                placeholder="Contoh: Budi Santoso" 
                 className="pl-10" 
                 required 
                 value={formData.clientName}
@@ -139,7 +138,7 @@ const BookingForm = () => {
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder="john@example.com" 
+                  placeholder="budi@email.com" 
                   className="pl-10" 
                   required 
                   value={formData.clientEmail}
@@ -148,12 +147,12 @@ const BookingForm = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone (WhatsApp)</Label>
+              <Label htmlFor="phone">No. WhatsApp</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input 
                   id="phone" 
-                  placeholder="+1234567890" 
+                  placeholder="08123456789" 
                   className="pl-10" 
                   required 
                   value={formData.clientPhone}
@@ -165,7 +164,7 @@ const BookingForm = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="date">Event Date</Label>
+              <Label htmlFor="date">Tanggal Acara</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input 
@@ -179,7 +178,7 @@ const BookingForm = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="type">Event Type</Label>
+              <Label htmlFor="type">Jenis Layanan</Label>
               <div className="relative">
                 <Camera className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <select 
@@ -188,8 +187,8 @@ const BookingForm = () => {
                   value={formData.eventType}
                   onChange={(e) => setFormData({...formData, eventType: e.target.value})}
                 >
-                  <option>Photography</option>
-                  <option>Videography</option>
+                  <option>Fotografi</option>
+                  <option>Videografi</option>
                   <option>Event Planning</option>
                   <option>Catering</option>
                 </select>
@@ -198,7 +197,7 @@ const BookingForm = () => {
           </div>
 
           <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700" disabled={loading}>
-            {loading ? 'Processing...' : 'Confirm Booking'}
+            {loading ? 'Memproses...' : 'Konfirmasi Pesanan'}
             <Send className="ml-2 h-4 w-4" />
           </Button>
         </form>

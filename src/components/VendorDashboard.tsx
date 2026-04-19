@@ -18,42 +18,42 @@ import { showSuccess } from '@/utils/toast';
 
 const VendorDashboard = () => {
   const stats = [
-    { title: 'Total Bookings', value: '24', icon: CalendarIcon, color: 'text-blue-600' },
-    { title: 'Pending', value: '5', icon: Clock, color: 'text-amber-600' },
-    { title: 'Confirmed', value: '19', icon: CheckCircle2, color: 'text-green-600' },
-    { title: 'Revenue', value: '$12,450', icon: TrendingUp, color: 'text-indigo-600' },
+    { title: 'Total Pesanan', value: '24', icon: CalendarIcon, color: 'text-blue-600' },
+    { title: 'Menunggu', value: '5', icon: Clock, color: 'text-amber-600' },
+    { title: 'Dikonfirmasi', value: '19', icon: CheckCircle2, color: 'text-green-600' },
+    { title: 'Pendapatan', value: 'Rp 12.450.000', icon: TrendingUp, color: 'text-indigo-600' },
   ];
 
   const recentBookings = [
-    { id: '1', client: 'Sarah Jenkins', date: '2024-05-20', type: 'Wedding', status: 'Confirmed' },
-    { id: '2', client: 'Michael Chen', date: '2024-05-22', type: 'Portrait', status: 'Pending' },
-    { id: '3', client: 'Emma Wilson', date: '2024-05-25', type: 'Corporate', status: 'Confirmed' },
+    { id: '1', client: 'Sarah Jenkins', date: '2024-05-20', type: 'Wedding', status: 'Dikonfirmasi' },
+    { id: '2', client: 'Michael Chen', date: '2024-05-22', type: 'Portrait', status: 'Menunggu' },
+    { id: '3', client: 'Emma Wilson', date: '2024-05-25', type: 'Corporate', status: 'Dikonfirmasi' },
   ];
 
   const copyBookingLink = () => {
     const link = `${window.location.origin}/book/my-studio`;
     navigator.clipboard.writeText(link);
-    showSuccess('Booking link copied to clipboard!');
+    showSuccess('Link booking berhasil disalin!');
   };
 
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Vendor Dashboard</h1>
-          <p className="text-gray-500">Welcome back, manage your bookings and automations.</p>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard Vendor</h1>
+          <p className="text-gray-500">Selamat datang kembali, kelola pesanan dan otomasi Anda.</p>
         </div>
         <div className="flex gap-3">
           <Link to="/settings">
             <Button variant="outline">
               <Settings className="mr-2 h-4 w-4" />
-              Settings
+              Pengaturan
             </Button>
           </Link>
           <Link to="/calendar">
             <Button className="bg-indigo-600">
               <CalendarIcon className="mr-2 h-4 w-4" />
-              View Calendar
+              Lihat Kalender
             </Button>
           </Link>
         </div>
@@ -67,8 +67,8 @@ const VendorDashboard = () => {
         <CardContent className="p-8 relative z-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Your Public Booking Link</h2>
-              <p className="text-indigo-100">Share this link with your clients to start receiving automated bookings.</p>
+              <h2 className="text-2xl font-bold">Link Booking Publik Anda</h2>
+              <p className="text-indigo-100">Bagikan link ini ke klien Anda untuk mulai menerima pesanan otomatis.</p>
             </div>
             <div className="flex gap-3 w-full md:w-auto">
               <Button 
@@ -76,12 +76,12 @@ const VendorDashboard = () => {
                 className="bg-white text-indigo-600 hover:bg-indigo-50 flex-1 md:flex-none"
               >
                 <Copy className="mr-2 h-4 w-4" />
-                Copy Link
+                Salin Link
               </Button>
               <Link to="/book/my-studio" target="_blank">
                 <Button variant="outline" className="border-white text-white hover:bg-indigo-700 flex-1 md:flex-none">
                   <ExternalLink className="mr-2 h-4 w-4" />
-                  Preview
+                  Pratinjau
                 </Button>
               </Link>
             </div>
@@ -103,15 +103,14 @@ const VendorDashboard = () => {
         ))}
       </div>
 
-      {/* Analytics Section */}
       <DashboardCharts />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2 border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Recent Bookings</CardTitle>
+            <CardTitle>Pesanan Terbaru</CardTitle>
             <Link to="/bookings" className="text-sm text-indigo-600 hover:underline flex items-center">
-              View all <ArrowRight className="ml-1 h-3 w-3" />
+              Lihat semua <ArrowRight className="ml-1 h-3 w-3" />
             </Link>
           </CardHeader>
           <CardContent>
@@ -128,7 +127,7 @@ const VendorDashboard = () => {
                     </div>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    booking.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                    booking.status === 'Dikonfirmasi' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
                   }`}>
                     {booking.status}
                   </span>
@@ -140,7 +139,7 @@ const VendorDashboard = () => {
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle>Automation Status</CardTitle>
+            <CardTitle>Status Otomasi</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between">
@@ -150,7 +149,7 @@ const VendorDashboard = () => {
                 </div>
                 <span className="text-sm font-medium">Google Calendar</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">CONNECTED</span>
+              <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -159,18 +158,18 @@ const VendorDashboard = () => {
                 </div>
                 <span className="text-sm font-medium">WhatsApp (Fonnte)</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">CONNECTED</span>
+              <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded bg-indigo-100 flex items-center justify-center">
                   <TrendingUp className="h-4 w-4 text-indigo-600" />
                 </div>
-                <span className="text-sm font-medium">PDF Invoicing</span>
+                <span className="text-sm font-medium">Invoice PDF</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">ACTIVE</span>
+              <span className="text-xs text-green-600 font-bold">AKTIF</span>
             </div>
-            <Button className="w-full mt-4" variant="outline">Test Automations</Button>
+            <Button className="w-full mt-4" variant="outline">Tes Otomasi</Button>
           </CardContent>
         </Card>
       </div>

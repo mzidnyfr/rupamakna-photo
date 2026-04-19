@@ -6,10 +6,12 @@ import {
   Users, 
   TrendingUp,
   CheckCircle2,
-  Clock
+  Clock,
+  ArrowRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 const VendorDashboard = () => {
   const stats = [
@@ -33,14 +35,18 @@ const VendorDashboard = () => {
           <p className="text-gray-500">Welcome back, manage your bookings and automations.</p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline">
-            <Settings className="mr-2 h-4 w-4" />
-            Settings
-          </Button>
-          <Button className="bg-indigo-600">
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            View Calendar
-          </Button>
+          <Link to="/settings">
+            <Button variant="outline">
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </Button>
+          </Link>
+          <Link to="/calendar">
+            <Button className="bg-indigo-600">
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              View Calendar
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -60,8 +66,11 @@ const VendorDashboard = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Bookings</CardTitle>
+            <Link to="/bookings" className="text-sm text-indigo-600 hover:underline flex items-center">
+              View all <ArrowRight className="ml-1 h-3 w-3" />
+            </Link>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">

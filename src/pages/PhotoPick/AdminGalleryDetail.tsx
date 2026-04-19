@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Upload, Download, Eye, CheckCircle2, Clock, FileJson, Share2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileJson, Share2, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,36 +12,56 @@ import { fetchPhotosFromDrive } from '@/services/googleDrive';
 const AdminGalleryDetail = () => {
   const { id } = useParams();
   const [syncLoading, setSyncLoading] = useState(false);
-  const [driveFolderId, setDriveFolderId] = useState('');
+  const [driveInput, setDriveInput] = useState('');
   
-  // Mock data untuk foto
   const [photos, setPhotos] = useState([
     { id: '1', filename: 'IMG_001.jpg', url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800', isSelected: true, note: 'Tolong edit lebih warm' },
-    { id: '2', filename: 'IMG_002.jpg', url: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800', isSelected: false, note: '' },
   ]);
 
+  const extractFolderId = (input: string) => {
+    // Jika input adalah URL lengkap, ambil ID-nya saja
+    const match = input.match(/folders\/([a-zA-Z0-9-_]+)/);
+    if (match) return match[1];
+    // Jika input mengandung query param seperti ?usp=...
+    return input.split('?')[0];
+  };
+
   const handleSyncDrive = async () => {
-    if (!driveFolderId) {
-      showError('Masukkan Folder ID Google Drive terlebih dahulu.');
+    const folderId = extractFolderId(driveInput);
+    
+    if (!folderId) {
+      showError('Masukkan Folder ID atau Link Google Drive yang valid.');
       return;
     }
 
     setSyncLoading(true);
     try {
-      // Ganti 'YOUR_API_KEY' dengan API Key Google Cloud Anda
-      // Untuk demo, kita simulasikan hasilnya
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const drivePhotos = await fetchPhotosFromDrive(folderId);
       
-      const mockDrivePhotos = [
-        { id: 'd1', filename: 'DRIVE_001.jpg', url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=800', isSelected: false, note: '' },
-        { id: 'd2', filename: 'DRIVE_002.jpg', url: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?q=80&w=800', isSelected: false, note: '' },
-      ];
+      if (drivePhotos.length === 0) {
+        showError('Tidak ada foto yang ditemukan di folder tersebut. Pastikan folder berisi file gambar.');
+      } else {
+        // Gabungkan dengan foto yang sudah ada, hindari duplikat berdasarkan filename
+        const newPhotos = drivePhotos.map((p: any, index: number) => ({
+          id: `drive-${p.driveId}`,
+          filename: p.filename,
+          url: p.url,
+          isSelected: false,
+          note: ''
+        }));
 
-      setPhotos([...photos, ...mockDrivePhotos]);
-      showSuccess('Berhasil sinkronisasi dengan Google Drive!');
-      setDriveFolderId('');
-    } catch (err) {
-      showError('Gagal mengambil data dari Google Drive. Pastikan Folder ID benar dan folder bersifat publik.');
+        setPhotos(prev => {
+          const existingNames = new Set(prev.map(p => p.filename));
+          const uniqueNew = newPhotos.filter(p => !existingNames.has(p.filename));
+          return [...prev, ...uniqueNew];
+        });
+
+        showSuccess(`Berhasil mengimpor ${drivePhotos.length} foto dari Google Drive!`);
+        setDriveInput('');
+      }
+    } catch (err: any) {
+      console.error(err);
+      showError('Gagal sinkronisasi. Pastikan API Key benar dan folder diatur ke "Anyone with the link can view".');
     } finally {
       setSyncLoading(false);
     }
@@ -78,7 +98,6 @@ const AdminGalleryDetail = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Google Drive Sync Section */}
           <Card className="lg:col-span-1 border-none shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -89,11 +108,11 @@ const AdminGalleryDetail = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Folder ID</label>
+                <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Folder ID atau Link</label>
                 <Input 
-                  placeholder="Contoh: 1aBcDeFgHiJkLmNoP..."
-                  value={driveFolderId}
-                  onChange={(e) => setDriveFolderId(e.target.value)}
+                  placeholder="Tempel link folder di sini..."
+                  value={driveInput}
+                  onChange={(e) => setDriveInput(e.target.value)}
                 />
               </div>
               <Button 
@@ -110,14 +129,12 @@ const AdminGalleryDetail = () => {
               </Button>
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
                 <p className="text-[10px] text-blue-700 leading-relaxed">
-                  <strong>Tips:</strong> Pastikan folder di Google Drive sudah diatur ke 
-                  <em> "Anyone with the link can view"</em> agar sistem bisa membaca file.
+                  <strong>Status:</strong> Folder harus diatur ke <em>"Anyone with the link can view"</em>.
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          {/* Selection Results */}
           <Card className="lg:col-span-2 border-none shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -134,8 +151,15 @@ const AdminGalleryDetail = () => {
             <CardContent>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {photos.map((photo) => (
-                  <div key={photo.id} className="relative group aspect-square rounded-lg overflow-hidden border">
-                    <img src={photo.url} className="h-full w-full object-cover" alt="" />
+                  <div key={photo.id} className="relative group aspect-square rounded-lg overflow-hidden border bg-gray-100">
+                    <img 
+                      src={photo.url} 
+                      className="h-full w-full object-cover" 
+                      alt={photo.filename}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400?text=Error+Loading+Image';
+                      }}
+                    />
                     {photo.isSelected && (
                       <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center">
                         <div className="bg-white rounded-full p-1 shadow-lg">

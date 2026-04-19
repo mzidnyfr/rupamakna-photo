@@ -7,8 +7,7 @@ const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY || '';
 
 export const fetchPhotosFromDrive = async (folderId: string) => {
   if (!GOOGLE_API_KEY) {
-    console.error('Google API Key tidak ditemukan.');
-    throw new Error('Konfigurasi API belum lengkap.');
+    throw new Error('API Key belum dikonfigurasi.');
   }
 
   try {
@@ -16,6 +15,7 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
       `https://www.googleapis.com/drive/v3/files`,
       {
         params: {
+          // Mencari file gambar dalam folder yang tidak ada di sampah
           q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
           fields: 'files(id, name, thumbnailLink)',
           key: GOOGLE_API_KEY,
@@ -23,17 +23,21 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
       }
     );
 
+    if (!response.data.files) return [];
+
     return response.data.files.map((file: any) => {
-      // Menggunakan endpoint thumbnail dengan ukuran besar (w1000) agar gambar tajam tapi tetap ringan
-      // Format ini jauh lebih stabil untuk pratinjau di browser dibanding link download langsung
+      // thumbnailLink biasanya berakhiran =s220 (kecil). 
+      // Kita ganti menjadi =s1000 agar gambar tajam untuk pratinjau.
+      const highResUrl = file.thumbnailLink ? file.thumbnailLink.replace(/=s\d+$/, '=s1000') : '';
+      
       return {
         filename: file.name,
-        url: `https://drive.google.com/thumbnail?id=${file.id}&sz=w1000`,
+        url: highResUrl,
         driveId: file.id
       };
     });
   } catch (error) {
-    console.error('Error fetching from Google Drive:', error);
+    console.error('Google Drive API Error:', error);
     throw error;
   }
 };

@@ -6,12 +6,15 @@ import {
   TrendingUp,
   CheckCircle2,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Copy,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import DashboardCharts from './DashboardCharts';
+import { showSuccess } from '@/utils/toast';
 
 const VendorDashboard = () => {
   const stats = [
@@ -26,6 +29,12 @@ const VendorDashboard = () => {
     { id: '2', client: 'Michael Chen', date: '2024-05-22', type: 'Portrait', status: 'Pending' },
     { id: '3', client: 'Emma Wilson', date: '2024-05-25', type: 'Corporate', status: 'Confirmed' },
   ];
+
+  const copyBookingLink = () => {
+    const link = `${window.location.origin}/book/my-studio`;
+    navigator.clipboard.writeText(link);
+    showSuccess('Booking link copied to clipboard!');
+  };
 
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
@@ -49,6 +58,36 @@ const VendorDashboard = () => {
           </Link>
         </div>
       </div>
+
+      {/* Booking Link Card */}
+      <Card className="bg-indigo-600 text-white border-none shadow-lg overflow-hidden relative">
+        <div className="absolute top-0 right-0 p-8 opacity-10">
+          <Copy className="h-32 w-32" />
+        </div>
+        <CardContent className="p-8 relative z-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold">Your Public Booking Link</h2>
+              <p className="text-indigo-100">Share this link with your clients to start receiving automated bookings.</p>
+            </div>
+            <div className="flex gap-3 w-full md:w-auto">
+              <Button 
+                onClick={copyBookingLink}
+                className="bg-white text-indigo-600 hover:bg-indigo-50 flex-1 md:flex-none"
+              >
+                <Copy className="mr-2 h-4 w-4" />
+                Copy Link
+              </Button>
+              <Link to="/book/my-studio" target="_blank">
+                <Button variant="outline" className="border-white text-white hover:bg-indigo-700 flex-1 md:flex-none">
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Preview
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, i) => (

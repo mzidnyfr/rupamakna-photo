@@ -1,6 +1,5 @@
 import React from 'react';
 import { 
-  LayoutDashboard, 
   Calendar as CalendarIcon, 
   Settings, 
   Users, 
@@ -12,6 +11,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import DashboardCharts from './DashboardCharts';
 
 const VendorDashboard = () => {
   const stats = [
@@ -29,7 +29,7 @@ const VendorDashboard = () => {
 
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Vendor Dashboard</h1>
           <p className="text-gray-500">Welcome back, manage your bookings and automations.</p>
@@ -52,7 +52,7 @@ const VendorDashboard = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, i) => (
-          <Card key={i} className="hover:shadow-md transition-shadow">
+          <Card key={i} className="hover:shadow-md transition-shadow border-none shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-gray-500">{stat.title}</CardTitle>
               <stat.icon className={`h-4 w-4 ${stat.color}`} />
@@ -64,8 +64,11 @@ const VendorDashboard = () => {
         ))}
       </div>
 
+      {/* Analytics Section */}
+      <DashboardCharts />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Bookings</CardTitle>
             <Link to="/bookings" className="text-sm text-indigo-600 hover:underline flex items-center">
@@ -75,7 +78,7 @@ const VendorDashboard = () => {
           <CardContent>
             <div className="space-y-4">
               {recentBookings.map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                <div key={booking.id} className="flex items-center justify-between p-4 border rounded-xl hover:bg-gray-50 transition-colors">
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
                       {booking.client[0]}
@@ -96,7 +99,7 @@ const VendorDashboard = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader>
             <CardTitle>Automation Status</CardTitle>
           </CardHeader>

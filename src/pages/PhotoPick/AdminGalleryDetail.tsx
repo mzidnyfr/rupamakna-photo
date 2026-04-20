@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, FileJson, Share2, RefreshCw, ImageOff } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowLeft, Share2, RefreshCw, ImageOff, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,7 @@ const AdminGalleryDetail = () => {
   const { id } = useParams();
   const [syncLoading, setSyncLoading] = useState(false);
   const [driveInput, setDriveInput] = useState('');
-  const [photos, setPhotos] = useState<any[]>([]); // Mulai dengan galeri kosong
+  const [photos, setPhotos] = useState<any[]>([]);
 
   const extractFolderId = (input: string) => {
     const match = input.match(/folders\/([a-zA-Z0-9-_]+)/);
@@ -71,20 +71,23 @@ const AdminGalleryDetail = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Input 
-                placeholder="Tempel Link Folder Drive..."
-                value={driveInput}
-                onChange={(e) => setDriveInput(e.target.value)}
-              />
+              <div className="space-y-2">
+                <p className="text-xs text-gray-500">Pastikan folder Drive di-set "Anyone with the link can view"</p>
+                <Input 
+                  placeholder="Tempel Link Folder Drive..."
+                  value={driveInput}
+                  onChange={(e) => setDriveInput(e.target.value)}
+                />
+              </div>
               <Button onClick={handleSyncDrive} disabled={syncLoading} className="w-full bg-blue-600">
-                {syncLoading ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                Sinkronisasi
+                {syncLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                Sinkronisasi Sekarang
               </Button>
             </CardContent>
           </Card>
 
           <Card className="lg:col-span-2 border-none shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader>
               <CardTitle className="text-lg">Foto ({photos.length})</CardTitle>
             </CardHeader>
             <CardContent>
@@ -96,14 +99,18 @@ const AdminGalleryDetail = () => {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {photos.map((photo) => (
-                    <div key={photo.id} className="relative aspect-square rounded-lg overflow-hidden border bg-gray-50">
+                    <div key={photo.id} className="group relative aspect-square rounded-lg overflow-hidden border bg-gray-100">
                       <img 
                         src={photo.url} 
-                        className="h-full w-full object-cover" 
+                        className="h-full w-full object-cover transition-opacity duration-300" 
                         alt={photo.filename}
                         loading="lazy"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = 'https://placehold.co/400x400?text=Error+Loading';
+                        }}
                       />
-                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/40 text-white text-[9px] truncate">
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white text-[10px] truncate opacity-0 group-hover:opacity-100 transition-opacity">
                         {photo.filename}
                       </div>
                     </div>

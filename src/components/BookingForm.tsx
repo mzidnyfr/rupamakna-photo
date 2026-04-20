@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
-import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap, Download, Check } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { 
+  Calendar, User, Mail, Phone, Send, CheckCircle2, 
+  Loader2, FileText, MessageSquare, CalendarCheck, 
+  Zap, Download, Check, CreditCard, Upload, Image as ImageIcon 
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { generateInvoicePDF } from '@/services/pdfGenerator';
+import { uploadToGoogleDrive, saveToGoogleSheets } from '@/services/googleIntegration';
 
 interface BookingFormProps {
   vendor: {
@@ -18,8 +23,10 @@ interface BookingFormProps {
 
 const BookingForm = ({ vendor }: BookingFormProps) => {
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0); // 0: Form, 1: Payment, 2: Processing, 3: Success
   const [activeSubStep, setActiveSubStep] = useState(0);
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
     clientName: '',
@@ -30,27 +37,52 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
   });
 
   const selectedPackage = vendor.packages.find(p => p.id === formData.selectedPackageId);
+  const dpAmount = selectedPackage.price * 0.3; // DP 30%
 
   const automationSteps = [
-    { label: 'Menyimpan pesanan...', icon: Loader2 },
-    { label: 'Sinkronisasi Kalender...', icon: CalendarCheck },
-    { label: 'Membuat Invoice PDF...', icon: FileText },
-    { label: 'Mengirim WhatsApp...', icon: MessageSquare },
+    { label: 'Mengunggah Bukti Transfer ke Drive...', icon: Upload },
+    { label: 'Menyimpan data ke Spreadsheet...', icon: FileText },
+    { label: 'Sinkronisasi Google Calendar...', icon: CalendarCheck },
+    { label: 'Mengirim Notifikasi WhatsApp...', icon: MessageSquare },
   ];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleNextToPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setStep(1);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setProofFile(e.target.files[0]);
+    }
+  };
+
+  const handleSubmitFinal = async () => {
+    if (!proofFile) {
+      showError('Silakan upload bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    setLoading(true);
+    setStep(2);
     
-    for (let i = 0; i < automationSteps.length; i++) {
+    // 1. Simulasi Upload ke Drive
+    setActiveSubStep(0);
+    await uploadToGoogleDrive(proofFile, `Bukti_Transfer_${formData.clientName}`);
+    
+    // 2. Simulasi Simpan ke Sheets
+    setActiveSubStep(1);
+    await saveToGoogleSheets({ ...formData, package: selectedPackage.name, dp: dpAmount });
+    
+    // 3. Simulasi Step lainnya
+    for (let i = 2; i < automationSteps.length; i++) {
       setActiveSubStep(i);
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await new Promise(resolve => setTimeout(resolve, 1200));
     }
     
-    setStep(2);
+    setStep(3);
     setLoading(false);
-    showSuccess('Pesanan berhasil dikonfirmasi!');
+    showSuccess('Booking dan Pembayaran DP Berhasil!');
   };
 
   const handleDownloadInvoice = () => {
@@ -79,7 +111,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     rose: 'border-t-rose-600 text-rose-600 bg-rose-600 hover:bg-rose-700',
   };
 
-  if (step === 1) {
+  // STEP 2: PROCESSING ANIMATION
+  if (step === 2) {
     return (
       <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4 py-12", colorClasses[vendor.color].split(' ')[0])}>
         <CardContent className="flex flex-col items-center justify-center space-y-8">
@@ -88,8 +121,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             <Zap className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10", colorClasses[vendor.color].split(' ')[1])} />
           </div>
           <div className="text-center">
-            <h3 className="text-xl font-bold text-gray-900">Memproses Pesanan</h3>
-            <p className="text-gray-500">Otomasi sedang berjalan...</p>
+            <h3 className="text-xl font-bold text-gray-900">Memproses Otomasi</h3>
+            <p className="text-gray-500">Menghubungkan ke Google Drive & Sheets...</p>
           </div>
           <div className="w-full max-w-xs space-y-4">
             {automationSteps.map((s, i) => (
@@ -104,7 +137,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     );
   }
 
-  if (step === 2) {
+  // STEP 3: SUCCESS
+  if (step === 3) {
     return (
       <Card className="w-full max-w-lg mx-auto shadow-xl border-t-4 border-t-green-500 py-12">
         <CardContent className="flex flex-col items-center justify-center text-center space-y-6">
@@ -112,8 +146,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             <CheckCircle2 className="h-12 w-12 text-green-600" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-gray-900">Booking Berhasil!</h3>
-            <p className="text-gray-600 px-6">Terima kasih <strong>{formData.clientName}</strong>, jadwal Anda telah diamankan untuk paket <strong>{selectedPackage.name}</strong>.</p>
+            <h3 className="text-2xl font-bold text-gray-900">Booking & DP Berhasil!</h3>
+            <p className="text-gray-600 px-6">Data Anda telah tersimpan di sistem kami. Invoice dan bukti bayar telah dikirim ke WhatsApp.</p>
           </div>
           
           <div className="flex flex-col w-full gap-3 px-6">
@@ -129,6 +163,79 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     );
   }
 
+  // STEP 1: PAYMENT INFO & UPLOAD
+  if (step === 1) {
+    return (
+      <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
+        <CardHeader>
+          <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <CreditCard className="h-5 w-5" /> Pembayaran DP (30%)
+          </CardTitle>
+          <CardDescription>Silakan transfer DP untuk mengamankan jadwal Anda.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-200">
+            <div className="flex justify-between items-center mb-4">
+              <span className="text-sm text-gray-500">Total DP:</span>
+              <span className="text-xl font-black text-gray-900">Rp {dpAmount.toLocaleString('id-ID')}</span>
+            </div>
+            <div className="space-y-3 pt-4 border-t border-gray-200">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-gray-400">Bank Transfer</p>
+                <p className="font-bold text-gray-900">Bank BCA - 1234567890</p>
+                <p className="text-sm text-gray-600">a.n. BookFlow Studio</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Label>Upload Bukti Transfer</Label>
+            <div 
+              onClick={() => fileInputRef.current?.click()}
+              className={cn(
+                "border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all",
+                proofFile ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-indigo-400 hover:bg-indigo-50"
+              )}
+            >
+              {proofFile ? (
+                <>
+                  <ImageIcon className="h-10 w-10 text-green-500 mb-2" />
+                  <p className="text-sm font-medium text-green-700">{proofFile.name}</p>
+                  <p className="text-xs text-green-600 mt-1">Klik untuk ganti file</p>
+                </>
+              ) : (
+                <>
+                  <Upload className="h-10 w-10 text-gray-300 mb-2" />
+                  <p className="text-sm font-medium text-gray-600">Klik untuk pilih file</p>
+                  <p className="text-xs text-gray-400 mt-1">Format: JPG, PNG, PDF (Max 5MB)</p>
+                </>
+              )}
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                className="hidden" 
+                accept="image/*,.pdf" 
+                onChange={handleFileChange} 
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <Button variant="outline" className="flex-1 h-12" onClick={() => setStep(0)}>Kembali</Button>
+            <Button 
+              className={cn("flex-[2] h-12 text-white font-bold", colorClasses[vendor.color].split(' ').slice(2).join(' '))}
+              onClick={handleSubmitFinal}
+              disabled={!proofFile}
+            >
+              Konfirmasi & Selesai
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // STEP 0: INITIAL FORM
   return (
     <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
       <CardHeader>
@@ -136,7 +243,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
         <CardDescription className="text-center">Silakan lengkapi data untuk reservasi jadwal.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleNextToPayment} className="space-y-6">
           <div className="space-y-4">
             <Label className="text-base font-bold">Pilih Paket</Label>
             <div className="grid gap-3">
@@ -196,7 +303,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
           </div>
 
           <Button type="submit" className={cn("w-full text-white h-14 font-bold text-lg shadow-lg", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
-            Konfirmasi Booking <Send className="ml-2 h-5 w-5" />
+            Lanjut ke Pembayaran <Send className="ml-2 h-5 w-5" />
           </Button>
         </form>
       </CardContent>

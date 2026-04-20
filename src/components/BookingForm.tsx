@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap, Download } from 'lucide-react';
+import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap, Download, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,8 +11,8 @@ import { generateInvoicePDF } from '@/services/pdfGenerator';
 interface BookingFormProps {
   vendor: {
     name: string;
-    services: string[];
     color: string;
+    packages: any[];
   };
 }
 
@@ -26,8 +26,10 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     clientEmail: '',
     clientPhone: '',
     eventDate: '',
-    serviceType: vendor.services[0],
+    selectedPackageId: vendor.packages[0].id,
   });
+
+  const selectedPackage = vendor.packages.find(p => p.id === formData.selectedPackageId);
 
   const automationSteps = [
     { label: 'Menyimpan pesanan...', icon: Loader2 },
@@ -41,7 +43,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     setLoading(true);
     setStep(1);
     
-    // Simulasi proses otomasi
     for (let i = 0; i < automationSteps.length; i++) {
       setActiveSubStep(i);
       await new Promise(resolve => setTimeout(resolve, 800));
@@ -54,13 +55,13 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
 
   const handleDownloadInvoice = () => {
     const bookingData = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).substr(2, 9).toUpperCase(),
       clientName: formData.clientName,
       clientEmail: formData.clientEmail || 'client@example.com',
       clientPhone: formData.clientPhone,
-      eventType: formData.serviceType,
+      eventType: selectedPackage.name,
       eventDate: formData.eventDate,
-      amount: 1500000, // Contoh harga statis
+      amount: selectedPackage.price,
     };
     
     const pdfBlob = generateInvoicePDF(bookingData);
@@ -112,7 +113,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-bold text-gray-900">Booking Berhasil!</h3>
-            <p className="text-gray-600 px-6">Terima kasih <strong>{formData.clientName}</strong>, jadwal Anda telah diamankan dan invoice telah dikirim ke WhatsApp.</p>
+            <p className="text-gray-600 px-6">Terima kasih <strong>{formData.clientName}</strong>, jadwal Anda telah diamankan untuk paket <strong>{selectedPackage.name}</strong>.</p>
           </div>
           
           <div className="flex flex-col w-full gap-3 px-6">
@@ -135,42 +136,67 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
         <CardDescription className="text-center">Silakan lengkapi data untuk reservasi jadwal.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label>Nama Lengkap</Label>
-            <div className="relative">
-              <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input className="pl-10" placeholder="Contoh: Budi Santoso" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-4">
+            <Label className="text-base font-bold">Pilih Paket</Label>
+            <div className="grid gap-3">
+              {vendor.packages.map((pkg) => (
+                <div 
+                  key={pkg.id}
+                  onClick={() => setFormData({...formData, selectedPackageId: pkg.id})}
+                  className={cn(
+                    "p-4 rounded-xl border-2 cursor-pointer transition-all",
+                    formData.selectedPackageId === pkg.id 
+                      ? `border-${vendor.color}-600 bg-${vendor.color}-50/50` 
+                      : "border-gray-100 hover:border-gray-200"
+                  )}
+                >
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="font-bold text-gray-900">{pkg.name}</span>
+                    <span className={cn("font-black", `text-${vendor.color}-600`)}>
+                      Rp {pkg.price.toLocaleString('id-ID')}
+                    </span>
+                  </div>
+                  <ul className="text-[11px] text-gray-500 flex flex-wrap gap-x-3 gap-y-1">
+                    {pkg.features.map((f: string, i: number) => (
+                      <li key={i} className="flex items-center gap-1">
+                        <Check className="h-3 w-3" /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div className="space-y-4 pt-4 border-t">
             <div className="space-y-2">
-              <Label>WhatsApp</Label>
+              <Label>Nama Lengkap</Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input className="pl-10" placeholder="0812..." required value={formData.clientPhone} onChange={e => setFormData({...formData, clientPhone: e.target.value})} />
+                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input className="pl-10" placeholder="Contoh: Budi Santoso" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
               </div>
             </div>
-            <div className="space-y-2">
-              <Label>Layanan</Label>
-              <select 
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                value={formData.serviceType}
-                onChange={e => setFormData({...formData, serviceType: e.target.value})}
-              >
-                {vendor.services.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>WhatsApp</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Input className="pl-10" placeholder="0812..." required value={formData.clientPhone} onChange={e => setFormData({...formData, clientPhone: e.target.value})} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Tanggal & Waktu</Label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Input type="datetime-local" className="pl-10" required value={formData.eventDate} onChange={e => setFormData({...formData, eventDate: e.target.value})} />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label>Tanggal & Waktu Acara</Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input type="datetime-local" className="pl-10" required value={formData.eventDate} onChange={e => setFormData({...formData, eventDate: e.target.value})} />
-            </div>
-          </div>
-          <Button type="submit" className={cn("w-full text-white h-12 font-bold", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
-            Konfirmasi Booking <Send className="ml-2 h-4 w-4" />
+
+          <Button type="submit" className={cn("w-full text-white h-14 font-bold text-lg shadow-lg", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
+            Konfirmasi Booking <Send className="ml-2 h-5 w-5" />
           </Button>
         </form>
       </CardContent>

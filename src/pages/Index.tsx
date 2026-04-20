@@ -4,6 +4,7 @@ import { Zap, ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video } fro
 import { Button } from '@/components/ui/button';
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { VENDORS } from '@/data/vendors';
+import Pricing from '@/components/Pricing';
 
 const Index = () => {
   const vendorIcons: Record<string, any> = {
@@ -65,7 +66,9 @@ const Index = () => {
         </div>
       </section>
 
-      <footer className="bg-gray-50 border-t py-12 mt-20">
+      <Pricing />
+
+      <footer className="bg-gray-50 border-t py-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-gray-500 text-sm mb-4">© 2024 BookFlow Automation System.</p>
           <MadeWithDyad />

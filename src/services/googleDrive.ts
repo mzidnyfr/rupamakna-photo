@@ -15,8 +15,10 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
       `https://www.googleapis.com/drive/v3/files`,
       {
         params: {
+          // Mencari file gambar, tidak di sampah, dan berada di folder tersebut
           q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
-          fields: 'files(id, name)',
+          // Kita minta thumbnailLink karena ini link yang dioptimasi Google untuk web
+          fields: 'files(id, name, thumbnailLink)',
           key: GOOGLE_API_KEY,
         },
       }
@@ -26,12 +28,16 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
 
     return response.data.files.map((file: any) => {
       /**
-       * Menggunakan format lh3.googleusercontent.com/d/{ID}
-       * Ini adalah cara paling stabil untuk menampilkan gambar Drive secara publik.
+       * thumbnailLink biasanya berakhiran =s220 (ukuran kecil).
+       * Kita ganti menjadi =s1000 agar gambar tajam untuk pratinjau.
        */
+      const highResUrl = file.thumbnailLink 
+        ? file.thumbnailLink.replace(/=s\d+$/, '=s1000') 
+        : `https://lh3.googleusercontent.com/d/${file.id}`;
+
       return {
         filename: file.name,
-        url: `https://lh3.googleusercontent.com/d/${file.id}`,
+        url: highResUrl,
         driveId: file.id
       };
     });

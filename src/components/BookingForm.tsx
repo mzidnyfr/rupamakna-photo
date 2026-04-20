@@ -7,9 +7,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { showSuccess } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 
-const BookingForm = () => {
+interface BookingFormProps {
+  vendor: {
+    name: string;
+    services: string[];
+    color: string;
+  };
+}
+
+const BookingForm = ({ vendor }: BookingFormProps) => {
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState(0); // 0: Form, 1: Processing, 2: Success
+  const [step, setStep] = useState(0);
   const [activeSubStep, setActiveSubStep] = useState(0);
   
   const [formData, setFormData] = useState({
@@ -17,15 +25,14 @@ const BookingForm = () => {
     clientEmail: '',
     clientPhone: '',
     eventDate: '',
-    eventType: 'Fotografi',
-    amount: 500000
+    serviceType: vendor.services[0],
   });
 
   const automationSteps = [
-    { label: 'Menyimpan pesanan ke database...', icon: Loader2 },
-    { label: 'Sinkronisasi dengan Google Calendar...', icon: CalendarCheck },
+    { label: 'Menyimpan pesanan...', icon: Loader2 },
+    { label: 'Sinkronisasi Kalender...', icon: CalendarCheck },
     { label: 'Membuat Invoice PDF...', icon: FileText },
-    { label: 'Mengirim notifikasi WhatsApp...', icon: MessageSquare },
+    { label: 'Mengirim WhatsApp...', icon: MessageSquare },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -35,7 +42,7 @@ const BookingForm = () => {
     
     for (let i = 0; i < automationSteps.length; i++) {
       setActiveSubStep(i);
-      await new Promise(resolve => setTimeout(resolve, 1200));
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
     
     setStep(2);
@@ -43,35 +50,30 @@ const BookingForm = () => {
     showSuccess('Pesanan berhasil dikonfirmasi!');
   };
 
+  const colorClasses: Record<string, string> = {
+    indigo: 'border-t-indigo-600 text-indigo-600 bg-indigo-600 hover:bg-indigo-700',
+    emerald: 'border-t-emerald-600 text-emerald-600 bg-emerald-600 hover:bg-emerald-700',
+    amber: 'border-t-amber-600 text-amber-600 bg-amber-600 hover:bg-amber-700',
+    rose: 'border-t-rose-600 text-rose-600 bg-rose-600 hover:bg-rose-700',
+  };
+
   if (step === 1) {
     return (
-      <Card className="w-full max-w-lg mx-auto shadow-xl border-t-4 border-t-indigo-600 py-12">
+      <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4 py-12", colorClasses[vendor.color].split(' ')[0])}>
         <CardContent className="flex flex-col items-center justify-center space-y-8">
           <div className="relative">
-            <div className="h-24 w-24 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin" />
-            <Zap className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10 text-indigo-600" />
+            <div className={cn("h-24 w-24 rounded-full border-4 border-gray-100 animate-spin", `border-t-${vendor.color}-600`)} />
+            <Zap className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10", colorClasses[vendor.color].split(' ')[1])} />
           </div>
           <div className="text-center">
-            <h3 className="text-xl font-bold text-gray-900">Memproses Pesanan Anda</h3>
-            <p className="text-gray-500">Mesin otomasi kami sedang bekerja...</p>
+            <h3 className="text-xl font-bold text-gray-900">Memproses Pesanan</h3>
+            <p className="text-gray-500">Otomasi sedang berjalan...</p>
           </div>
           <div className="w-full max-w-xs space-y-4">
             {automationSteps.map((s, i) => (
-              <div key={i} className={cn(
-                "flex items-center gap-3 transition-opacity duration-300",
-                i > activeSubStep ? "opacity-30" : "opacity-100"
-              )}>
-                {i < activeSubStep ? (
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
-                ) : i === activeSubStep ? (
-                  <Loader2 className="h-5 w-5 text-indigo-600 animate-spin" />
-                ) : (
-                  <div className="h-5 w-5 rounded-full border-2 border-gray-200" />
-                )}
-                <span className={cn(
-                  "text-sm font-medium",
-                  i === activeSubStep ? "text-indigo-600" : "text-gray-600"
-                )}>{s.label}</span>
+              <div key={i} className={cn("flex items-center gap-3", i > activeSubStep ? "opacity-30" : "opacity-100")}>
+                {i < activeSubStep ? <CheckCircle2 className="h-5 w-5 text-green-500" /> : <s.icon className={cn("h-5 w-5", i === activeSubStep && "animate-spin")} />}
+                <span className="text-sm font-medium">{s.label}</span>
               </div>
             ))}
           </div>
@@ -87,118 +89,57 @@ const BookingForm = () => {
           <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
             <CheckCircle2 className="h-12 w-12 text-green-600" />
           </div>
-          <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-gray-900">Pesanan Dikonfirmasi!</h3>
-            <p className="text-gray-600">
-              Terima kasih, {formData.clientName}. Kami telah mengirimkan invoice ke nomor {formData.clientPhone} via WhatsApp.
-            </p>
-          </div>
-          <Button 
-            variant="outline" 
-            onClick={() => setStep(0)}
-            className="mt-4"
-          >
-            Buat Pesanan Lain
-          </Button>
+          <h3 className="text-2xl font-bold text-gray-900">Berhasil!</h3>
+          <p className="text-gray-600">Terima kasih {formData.clientName}, invoice telah dikirim ke WhatsApp Anda.</p>
+          <Button variant="outline" onClick={() => setStep(0)}>Buat Pesanan Baru</Button>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="w-full max-w-lg mx-auto shadow-xl border-t-4 border-t-indigo-600">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">Pesan Sesi Anda</CardTitle>
-        <CardDescription className="text-center">
-          Isi formulir di bawah untuk mengamankan tanggal Anda.
-        </CardDescription>
+    <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
+      <CardHeader>
+        <CardTitle className="text-2xl font-bold text-center">Booking {vendor.name}</CardTitle>
+        <CardDescription className="text-center">Silakan lengkapi data untuk reservasi jadwal.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Nama Lengkap</Label>
+            <Label>Nama Lengkap</Label>
             <div className="relative">
               <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input 
-                id="name" 
-                placeholder="Contoh: Budi Santoso" 
-                className="pl-10" 
-                required 
-                value={formData.clientName}
-                onChange={(e) => setFormData({...formData, clientName: e.target.value})}
-              />
+              <Input className="pl-10" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
             </div>
           </div>
-          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="budi@email.com" 
-                  className="pl-10" 
-                  required 
-                  value={formData.clientEmail}
-                  onChange={(e) => setFormData({...formData, clientEmail: e.target.value})}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">No. WhatsApp</Label>
+              <Label>WhatsApp</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input 
-                  id="phone" 
-                  placeholder="08123456789" 
-                  className="pl-10" 
-                  required 
-                  value={formData.clientPhone}
-                  onChange={(e) => setFormData({...formData, clientPhone: e.target.value})}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="date">Tanggal Acara</Label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input 
-                  id="date" 
-                  type="datetime-local" 
-                  className="pl-10" 
-                  required 
-                  value={formData.eventDate}
-                  onChange={(e) => setFormData({...formData, eventDate: e.target.value})}
-                />
+                <Input className="pl-10" placeholder="0812..." required value={formData.clientPhone} onChange={e => setFormData({...formData, clientPhone: e.target.value})} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="type">Jenis Layanan</Label>
-              <div className="relative">
-                <Camera className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <select 
-                  id="type"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  value={formData.eventType}
-                  onChange={(e) => setFormData({...formData, eventType: e.target.value})}
-                >
-                  <option>Fotografi</option>
-                  <option>Videografi</option>
-                  <option>Event Planning</option>
-                  <option>Catering</option>
-                </select>
-              </div>
+              <Label>Layanan</Label>
+              <select 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                value={formData.serviceType}
+                onChange={e => setFormData({...formData, serviceType: e.target.value})}
+              >
+                {vendor.services.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
             </div>
           </div>
-
-          <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700" disabled={loading}>
-            {loading ? 'Memproses...' : 'Konfirmasi Pesanan'}
-            <Send className="ml-2 h-4 w-4" />
+          <div className="space-y-2">
+            <Label>Tanggal & Waktu Acara</Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input type="datetime-local" className="pl-10" required value={formData.eventDate} onChange={e => setFormData({...formData, eventDate: e.target.value})} />
+            </div>
+          </div>
+          <Button type="submit" className={cn("w-full text-white", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
+            Konfirmasi Booking <Send className="ml-2 h-4 w-4" />
           </Button>
         </form>
       </CardContent>

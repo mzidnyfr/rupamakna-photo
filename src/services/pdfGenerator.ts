@@ -1,11 +1,11 @@
 import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
 /**
  * Generates a professional PDF invoice based on the Rupamakna Creative template.
  */
 export const generateInvoicePDF = (booking: any) => {
-  const doc = new jsPDF() as any;
+  const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   
   // --- Header & Logo ---
@@ -55,7 +55,7 @@ export const generateInvoicePDF = (booking: any) => {
     ]
   ];
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: 85,
     head: [['DESCRIPTION', 'QTY', 'UNIT PRICE']],
     body: tableData,

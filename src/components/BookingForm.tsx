@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { 
   Calendar, User, Mail, Phone, Send, CheckCircle2, 
   Loader2, FileText, MessageSquare, CalendarCheck, 
-  Zap, Download, Check, CreditCard, Upload, Image as ImageIcon 
+  Zap, Download, Check, CreditCard, Upload, Image as ImageIcon, MapPin 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     clientEmail: '',
     clientPhone: '',
     eventDate: '',
+    venueAddress: '',
     selectedPackageId: vendor.packages[0].id,
   });
 
@@ -91,8 +92,10 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
       clientName: formData.clientName,
       clientEmail: formData.clientEmail || 'client@example.com',
       clientPhone: formData.clientPhone,
-      eventType: selectedPackage.name,
+      eventType: vendor.name,
+      packageName: selectedPackage.name,
       eventDate: formData.eventDate,
+      venueAddress: formData.venueAddress,
       amount: selectedPackage.price,
     };
     
@@ -111,7 +114,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     rose: 'border-t-rose-600 text-rose-600 bg-rose-600 hover:bg-rose-700',
   };
 
-  // STEP 2: PROCESSING ANIMATION
   if (step === 2) {
     return (
       <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4 py-12", colorClasses[vendor.color].split(' ')[0])}>
@@ -137,7 +139,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     );
   }
 
-  // STEP 3: SUCCESS
   if (step === 3) {
     return (
       <Card className="w-full max-w-lg mx-auto shadow-xl border-t-4 border-t-green-500 py-12">
@@ -163,7 +164,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     );
   }
 
-  // STEP 1: PAYMENT INFO & UPLOAD
   if (step === 1) {
     return (
       <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
@@ -182,8 +182,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             <div className="space-y-3 pt-4 border-t border-gray-200">
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-gray-400">Bank Transfer</p>
-                <p className="font-bold text-gray-900">Bank BCA - 1234567890</p>
-                <p className="text-sm text-gray-600">a.n. BookFlow Studio</p>
+                <p className="font-bold text-gray-900">Bank MANDIRI - 1710015105664</p>
+                <p className="text-sm text-gray-600">a.n. Moh Zidny Firhan Rizaldi</p>
               </div>
             </div>
           </div>
@@ -235,7 +235,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     );
   }
 
-  // STEP 0: INITIAL FORM
   return (
     <Card className={cn("w-full max-w-lg mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
       <CardHeader>
@@ -282,6 +281,13 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
               <div className="relative">
                 <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input className="pl-10" placeholder="Contoh: Budi Santoso" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Alamat Venue</Label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input className="pl-10" placeholder="Contoh: Gedung Serbaguna, Ponorogo" required value={formData.venueAddress} onChange={e => setFormData({...formData, venueAddress: e.target.value})} />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

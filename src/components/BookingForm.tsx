@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap } from 'lucide-react';
+import { Calendar, User, Mail, Phone, Camera, Send, CheckCircle2, Loader2, FileText, MessageSquare, CalendarCheck, Zap, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { showSuccess } from '@/utils/toast';
 import { cn } from '@/lib/utils';
+import { generateInvoicePDF } from '@/services/pdfGenerator';
 
 interface BookingFormProps {
   vendor: {
@@ -40,14 +41,34 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     setLoading(true);
     setStep(1);
     
+    // Simulasi proses otomasi
     for (let i = 0; i < automationSteps.length; i++) {
       setActiveSubStep(i);
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise(resolve => setTimeout(resolve, 800));
     }
     
     setStep(2);
     setLoading(false);
     showSuccess('Pesanan berhasil dikonfirmasi!');
+  };
+
+  const handleDownloadInvoice = () => {
+    const bookingData = {
+      id: Math.random().toString(36).substr(2, 9),
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail || 'client@example.com',
+      clientPhone: formData.clientPhone,
+      eventType: formData.serviceType,
+      eventDate: formData.eventDate,
+      amount: 1500000, // Contoh harga statis
+    };
+    
+    const pdfBlob = generateInvoicePDF(bookingData);
+    const url = URL.createObjectURL(pdfBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Invoice-${vendor.name}-${formData.clientName}.pdf`;
+    link.click();
   };
 
   const colorClasses: Record<string, string> = {
@@ -89,9 +110,19 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
           <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
             <CheckCircle2 className="h-12 w-12 text-green-600" />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900">Berhasil!</h3>
-          <p className="text-gray-600">Terima kasih {formData.clientName}, invoice telah dikirim ke WhatsApp Anda.</p>
-          <Button variant="outline" onClick={() => setStep(0)}>Buat Pesanan Baru</Button>
+          <div className="space-y-2">
+            <h3 className="text-2xl font-bold text-gray-900">Booking Berhasil!</h3>
+            <p className="text-gray-600 px-6">Terima kasih <strong>{formData.clientName}</strong>, jadwal Anda telah diamankan dan invoice telah dikirim ke WhatsApp.</p>
+          </div>
+          
+          <div className="flex flex-col w-full gap-3 px-6">
+            <Button onClick={handleDownloadInvoice} className="bg-indigo-600 hover:bg-indigo-700 h-12">
+              <Download className="mr-2 h-4 w-4" /> Unduh Invoice PDF
+            </Button>
+            <Button variant="outline" onClick={() => setStep(0)} className="h-12">
+              Buat Pesanan Baru
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );
@@ -109,7 +140,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             <Label>Nama Lengkap</Label>
             <div className="relative">
               <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input className="pl-10" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+              <Input className="pl-10" placeholder="Contoh: Budi Santoso" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -138,7 +169,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
               <Input type="datetime-local" className="pl-10" required value={formData.eventDate} onChange={e => setFormData({...formData, eventDate: e.target.value})} />
             </div>
           </div>
-          <Button type="submit" className={cn("w-full text-white", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
+          <Button type="submit" className={cn("w-full text-white h-12 font-bold", colorClasses[vendor.color].split(' ').slice(2).join(' '))} disabled={loading}>
             Konfirmasi Booking <Send className="ml-2 h-4 w-4" />
           </Button>
         </form>

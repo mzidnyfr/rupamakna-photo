@@ -17,14 +17,24 @@ export const VENDORS = {
     description: 'Spesialis dokumentasi pernikahan dengan sentuhan sinematik dan bercerita.',
     color: 'indigo',
     packages: [
-      { id: 'wedding-akad', name: 'Akad Only', price: 2500000, features: ['4 Jam Liputan', '1 Photographer', 'Flashdisk All Files', '10 Edited Photos'] },
-      { id: 'wedding-full', name: 'Full Day Wedding', price: 5500000, features: ['10 Jam Liputan', '2 Photographers', '1 Videographer', 'Album Kolase', 'Cinematic Highlight'] },
+      // Akad Nikah
+      { id: 'blush', name: 'Blush Package (Akad)', price: 1950000, features: ['Max 4 Jam', 'Unlimited Photo', '200+ Edited Photo', 'Magnetic Album', '2 Photographer'] },
+      { id: 'ruby', name: 'Ruby Package (Akad)', price: 2850000, features: ['Max 4 Jam', 'Unlimited Photo', '200+ Edited Photo', 'Teaser 1 Min', '2 Photographer', '1 Videographer'] },
+      // Wedding Story
+      { id: 'rupa', name: 'Rupa Package (Wedding)', price: 3450000, features: ['Max 8 Jam', 'Unlimited Photo', '350+ Edited Photo', 'Wedding Book 20 Hal', '2 Photographer'] },
+      { id: 'makna', name: 'Makna Package (Wedding)', price: 5450000, features: ['Max 8 Jam', 'Unlimited Photo', '350+ Edited Photo', 'Wedding Clip 4 Min', '2 Photographer', '2 Videographer'] },
+      // Best Deals
+      { id: 'luxe', name: 'Luxe Package (Best Seller)', price: 4550000, features: ['Max 8 Jam', 'Unlimited Photo', '300+ Edited Photo', 'Wedding Clip 3 Min', '2 Photographer', '1 Videographer'] },
+      { id: 'special', name: 'Special Package', price: 3650000, features: ['Max 8 Jam', 'Unlimited Photo', '250+ Edited Photo', 'Wedding Clip 2 Min', '2 Photographer', '1 Videographer'] },
+      // Wedding Basic
+      { id: 'dove', name: 'Dove Package (Basic)', price: 1950000, features: ['Max 7 Jam', 'Unlimited Photo', '150+ Edited Photo', 'Magnetic Album', '1 Photographer', '1 Assistant'] },
+      { id: 'ash', name: 'Ash Package (Basic)', price: 2850000, features: ['Max 7 Jam', 'Unlimited Photo', '150+ Edited Photo', 'Teaser 1 Min', '1 Photographer', '1 Videographer'] },
     ],
     addOns: [
+      { id: 'extra-2h', name: 'Extra 2 Jam Kerja', price: 500000 },
       { id: 'sde', name: 'Same Day Edit Video', price: 1000000 },
       { id: 'drone', name: 'Drone Footage (4K)', price: 750000 },
       { id: 'photobooth', name: 'Photobooth 2 Jam', price: 1500000 },
-      { id: 'extra-photo', name: 'Extra Photographer', price: 500000 },
     ]
   }
 };

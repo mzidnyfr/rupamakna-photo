@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VENDORS } from '@/data/vendors';
+import PortfolioGrid from '@/components/PortfolioGrid';
 import logoRm from '@/assets/logo_rm_capture.png';
 import philosophyBg from '@/assets/philosophy_bg.png';
+import p13 from '@/assets/portfolio/p13.jpg';
+import p14 from '@/assets/portfolio/p14.jpg';
 
 const Index = () => {
   const vendorIcons: Record<string, any> = {
@@ -59,9 +62,9 @@ const Index = () => {
                 Mulai Reservasi <ArrowRight className="ml-3 h-5 w-5 group-hover:translate-x-2 transition-transform" />
               </Button>
             </a>
-            <a href="#price-guide">
+            <a href="#portfolio">
               <Button size="lg" variant="outline" className="rounded-none px-12 h-16 text-sm font-bold uppercase tracking-widest border-stone-200 hover:bg-stone-50">
-                Price Guide
+                View Portfolio
               </Button>
             </a>
           </div>
@@ -92,8 +95,26 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Portfolio Section (New) */}
+      <section id="portfolio" className="py-32 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
+            <div>
+              <p className="text-[10px] font-black text-stone-400 uppercase tracking-[0.4em] mb-4">Selected Works</p>
+              <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Portfolio</h2>
+            </div>
+            <div className="flex gap-4">
+              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest">Wedding</Button>
+              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Graduation</Button>
+              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Studio</Button>
+            </div>
+          </div>
+          <PortfolioGrid />
+        </div>
+      </section>
+
       {/* Services Grid */}
-      <section id="services" className="py-32 bg-white">
+      <section id="services" className="py-32 bg-stone-50 border-y">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-20">
             <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Layanan Kami</h2>
@@ -105,7 +126,7 @@ const Index = () => {
               const Icon = vendorIcons[id];
               return (
                 <Link key={id} to={`/book/${id}`} className="group">
-                  <div className="h-full bg-stone-50 p-12 rounded-none border border-transparent hover:border-stone-900 hover:bg-white hover:shadow-2xl transition-all duration-700 flex flex-col relative overflow-hidden">
+                  <div className="h-full bg-white p-12 rounded-none border border-transparent hover:border-stone-900 hover:shadow-2xl transition-all duration-700 flex flex-col relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-12 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity">
                       <Icon className="h-48 w-48" />
                     </div>
@@ -132,8 +153,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Price Guide Section (New) */}
-      <section id="price-guide" className="py-32 bg-stone-50 border-y">
+      {/* Price Guide Section */}
+      <section id="price-guide" className="py-32 bg-white">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
             <div>
@@ -148,7 +169,7 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
               <img 
-                src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2069&auto=format&fit=crop" 
+                src={p13} 
                 alt="Wedding Price Guide" 
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
               />
@@ -162,7 +183,7 @@ const Index = () => {
             </div>
             <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
               <img 
-                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop" 
+                src={p14} 
                 alt="Graduation Price Guide" 
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
               />
@@ -179,12 +200,12 @@ const Index = () => {
       </section>
 
       {/* How it Works */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-stone-50 border-t">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
             {steps.map((step, i) => (
               <div key={i} className="flex flex-col items-center text-center space-y-6">
-                <div className="h-20 w-20 bg-stone-50 rounded-full flex items-center justify-center text-stone-900 shadow-sm border border-stone-100">
+                <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center text-stone-900 shadow-sm border border-stone-100">
                   <step.icon className="h-8 w-8" />
                 </div>
                 <div className="space-y-2">

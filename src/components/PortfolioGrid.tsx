@@ -1,0 +1,52 @@
+import React from 'react';
+import p1 from '@/assets/portfolio/p1.jpg';
+import p2 from '@/assets/portfolio/p2.jpg';
+import p3 from '@/assets/portfolio/p3.jpg';
+import p4 from '@/assets/portfolio/p4.jpg';
+import p5 from '@/assets/portfolio/p5.jpg';
+import p6 from '@/assets/portfolio/p6.jpg';
+import p7 from '@/assets/portfolio/p7.jpg';
+import p8 from '@/assets/portfolio/p8.jpg';
+import p9 from '@/assets/portfolio/p9.jpg';
+import p10 from '@/assets/portfolio/p10.jpg';
+import p11 from '@/assets/portfolio/p11.jpg';
+import p12 from '@/assets/portfolio/p12.jpg';
+
+const PortfolioGrid = () => {
+  const photos = [
+    { src: p1, alt: 'Wedding Story 1', span: 'col-span-1 row-span-2' },
+    { src: p2, alt: 'Wedding Story 2', span: 'col-span-1 row-span-1' },
+    { src: p3, alt: 'Wedding Story 3', span: 'col-span-1 row-span-1' },
+    { src: p4, alt: 'Wedding Story 4', span: 'col-span-2 row-span-2' },
+    { src: p5, alt: 'Wedding Story 5', span: 'col-span-1 row-span-1' },
+    { src: p6, alt: 'Wedding Story 6', span: 'col-span-1 row-span-1' },
+    { src: p7, alt: 'Wedding Story 7', span: 'col-span-1 row-span-2' },
+    { src: p8, alt: 'Wedding Story 8', span: 'col-span-1 row-span-1' },
+    { src: p9, alt: 'Wedding Story 9', span: 'col-span-1 row-span-1' },
+    { src: p10, alt: 'Wedding Story 10', span: 'col-span-1 row-span-1' },
+    { src: p11, alt: 'Wedding Story 11', span: 'col-span-1 row-span-1' },
+    { src: p12, alt: 'Wedding Story 12', span: 'col-span-1 row-span-1' },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[300px]">
+      {photos.map((photo, index) => (
+        <div 
+          key={index} 
+          className={`${photo.span} overflow-hidden group relative bg-stone-100`}
+        >
+          <img 
+            src={photo.src} 
+            alt={photo.alt} 
+            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
+          />
+          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
+            <p className="text-white text-[10px] font-bold uppercase tracking-[0.3em]">{photo.alt}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default PortfolioGrid;

@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import logoRm from '@/assets/logo_rm_capture.png';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
@@ -31,37 +32,34 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar for Desktop */}
       <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 bg-white border-r z-50">
-        <div className="p-6 flex items-center gap-3">
-          <div className="bg-stone-900 p-1.5 rounded-lg">
-            <span className="text-white font-black text-sm">RM</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-bold tracking-tight leading-none">RUPAMAKNA</span>
-            <span className="text-[8px] font-medium tracking-widest text-stone-400 uppercase">Creative</span>
+        <div className="p-6 flex flex-col items-center gap-4 border-b">
+          <img src={logoRm} alt="Logo" className="h-16 w-auto invert brightness-0" />
+          <div className="text-center">
+            <span className="text-[10px] font-black tracking-[0.3em] text-stone-400 uppercase">Admin Portal</span>
           </div>
         </div>
         
-        <nav className="flex-1 px-4 space-y-1 mt-4">
+        <nav className="flex-1 px-4 space-y-1 mt-6">
           {navigation.map((item) => (
             <Link
               key={item.name}
               to={item.href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                "flex items-center gap-3 px-4 py-3 rounded-none text-xs font-bold uppercase tracking-widest transition-all",
                 location.pathname === item.href
-                  ? "bg-stone-900 text-white"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                  ? "bg-stone-900 text-white shadow-lg"
+                  : "text-stone-500 hover:bg-stone-50 hover:text-stone-900"
               )}
             >
-              <item.icon className="h-5 w-5" />
+              <item.icon className="h-4 w-4" />
               {item.name}
             </Link>
           ))}
         </nav>
 
         <div className="p-4 border-t">
-          <Button variant="ghost" className="w-full justify-start text-gray-600 hover:text-red-600 hover:bg-red-50">
-            <LogOut className="mr-3 h-5 w-5" />
+          <Button variant="ghost" className="w-full justify-start text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-none text-xs font-bold uppercase tracking-widest">
+            <LogOut className="mr-3 h-4 w-4" />
             Sign Out
           </Button>
         </div>
@@ -69,12 +67,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b flex items-center justify-between px-4 z-50">
-        <div className="flex items-center gap-2">
-          <div className="bg-stone-900 p-1 rounded">
-            <span className="text-white font-black text-xs">RM</span>
-          </div>
-          <span className="font-bold text-sm">RUPAMAKNA</span>
-        </div>
+        <img src={logoRm} alt="Logo" className="h-8 w-auto invert brightness-0" />
         <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
           {isMobileMenuOpen ? <X /> : <Menu />}
         </Button>
@@ -83,25 +76,25 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div className="md:hidden fixed inset-0 bg-white z-40 pt-16">
-          <nav className="p-4 space-y-2">
+          <nav className="p-6 space-y-4">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium",
+                  "flex items-center gap-4 px-4 py-4 text-sm font-bold uppercase tracking-widest",
                   location.pathname === item.href
                     ? "bg-stone-900 text-white"
-                    : "text-gray-600"
+                    : "text-stone-500"
                 )}
               >
-                <item.icon className="h-6 w-6" />
+                <item.icon className="h-5 w-5" />
                 {item.name}
               </Link>
             ))}
-            <Button variant="ghost" className="w-full justify-start text-red-600 mt-4">
-              <LogOut className="mr-3 h-6 w-6" />
+            <Button variant="ghost" className="w-full justify-start text-red-600 mt-8 text-sm font-bold uppercase tracking-widest">
+              <LogOut className="mr-4 h-5 w-5" />
               Sign Out
             </Button>
           </nav>

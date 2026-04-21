@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote } from 'lucide-react';
+import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VENDORS } from '@/data/vendors';
 import logoRm from '@/assets/logo_rm_capture.png';
@@ -59,14 +59,16 @@ const Index = () => {
                 Mulai Reservasi <ArrowRight className="ml-3 h-5 w-5 group-hover:translate-x-2 transition-transform" />
               </Button>
             </a>
-            <Button size="lg" variant="outline" className="rounded-none px-12 h-16 text-sm font-bold uppercase tracking-widest border-stone-200 hover:bg-stone-50">
-              Portfolio
-            </Button>
+            <a href="#price-guide">
+              <Button size="lg" variant="outline" className="rounded-none px-12 h-16 text-sm font-bold uppercase tracking-widest border-stone-200 hover:bg-stone-50">
+                Price Guide
+              </Button>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Philosophy Section (New) */}
+      {/* Philosophy Section */}
       <section className="py-32 bg-stone-900 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-20">
           <img src={philosophyBg} alt="Philosophy Background" className="w-full h-full object-cover grayscale" />
@@ -130,13 +132,59 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Price Guide Section (New) */}
+      <section id="price-guide" className="py-32 bg-stone-50 border-y">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
+            <div>
+              <p className="text-[10px] font-black text-stone-400 uppercase tracking-[0.4em] mb-4">Investment</p>
+              <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Price Guide</h2>
+            </div>
+            <Button variant="outline" className="rounded-none border-stone-900 text-stone-900 uppercase tracking-widest text-[10px] font-bold h-12 px-8">
+              <FileText className="mr-2 h-4 w-4" /> Download Full Catalog
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
+              <img 
+                src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2069&auto=format&fit=crop" 
+                alt="Wedding Price Guide" 
+                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+              />
+              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-8 text-center">
+                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Wedding Story</h3>
+                <p className="text-sm font-light tracking-widest uppercase mb-8">Mulai dari Rp 1.950.000</p>
+                <Link to="/book/rm-capture">
+                  <Button className="bg-white text-stone-900 rounded-none uppercase tracking-widest text-[10px] font-bold px-8">Lihat Paket</Button>
+                </Link>
+              </div>
+            </div>
+            <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
+              <img 
+                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop" 
+                alt="Graduation Price Guide" 
+                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+              />
+              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-8 text-center">
+                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Creative Studio</h3>
+                <p className="text-sm font-light tracking-widest uppercase mb-8">Mulai dari Rp 250.000</p>
+                <Link to="/book/rupamakna">
+                  <Button className="bg-white text-stone-900 rounded-none uppercase tracking-widest text-[10px] font-bold px-8">Lihat Paket</Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* How it Works */}
-      <section className="py-24 border-t bg-stone-50">
+      <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
             {steps.map((step, i) => (
               <div key={i} className="flex flex-col items-center text-center space-y-6">
-                <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center text-stone-900 shadow-sm border border-stone-100">
+                <div className="h-20 w-20 bg-stone-50 rounded-full flex items-center justify-center text-stone-900 shadow-sm border border-stone-100">
                   <step.icon className="h-8 w-8" />
                 </div>
                 <div className="space-y-2">

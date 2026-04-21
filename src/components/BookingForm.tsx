@@ -99,6 +99,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     setLoading(true);
     setStep(2);
     
+    // Simulasi proses otomasi
     await uploadToGoogleDrive(proofFile, `Bukti_Transfer_${formData.clientName || formData.groomName}`);
     setActiveSubStep(1);
     await saveToGoogleSheets({ ...formData, package: selectedPackage.name, total: totalPrice, dp: dpAmount });
@@ -111,6 +112,15 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     setStep(3);
     setLoading(false);
     showSuccess('Booking Berhasil!');
+  };
+
+  const toggleAddOn = (id: string) => {
+    setFormData(prev => ({
+      ...prev,
+      selectedAddOns: prev.selectedAddOns.includes(id)
+        ? prev.selectedAddOns.filter(item => item !== id)
+        : [...prev.selectedAddOns, id]
+    }));
   };
 
   const colorClasses: Record<string, string> = {
@@ -267,9 +277,41 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             </div>
           </div>
 
-          {/* Section 2: Client Details */}
+          {/* Section 2: Add-ons */}
+          {vendor.addOns && vendor.addOns.length > 0 && (
+            <div className="space-y-4 pt-6 border-t">
+              <Label className="text-sm font-black uppercase tracking-widest text-gray-400">2. Tambahan Layanan (Opsional)</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {vendor.addOns.map((addon) => (
+                  <div 
+                    key={addon.id}
+                    onClick={() => toggleAddOn(addon.id)}
+                    className={cn(
+                      "flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all",
+                      formData.selectedAddOns.includes(addon.id)
+                        ? `border-${vendor.color}-600 bg-${vendor.color}-50/20`
+                        : "border-gray-100 hover:bg-gray-50"
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "h-5 w-5 rounded border flex items-center justify-center",
+                        formData.selectedAddOns.includes(addon.id) ? `bg-${vendor.color}-600 border-transparent` : "border-gray-300"
+                      )}>
+                        {formData.selectedAddOns.includes(addon.id) && <Check className="h-3 w-3 text-white" />}
+                      </div>
+                      <span className="text-sm font-medium">{addon.name}</span>
+                    </div>
+                    <span className="text-xs font-bold text-gray-500">+Rp {addon.price.toLocaleString('id-ID')}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Section 3: Client Details */}
           <div className="space-y-4 pt-6 border-t">
-            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">2. Detail Klien</Label>
+            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">3. Detail Klien</Label>
             
             {isRMCapture ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -330,9 +372,9 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             </div>
           </div>
 
-          {/* Section 3: Event Details */}
+          {/* Section 4: Event Details */}
           <div className="space-y-4 pt-6 border-t">
-            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">3. Detail Photo Session</Label>
+            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">4. Detail Photo Session</Label>
             
             {isRupamakna && (
               <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-start gap-3 mb-4">

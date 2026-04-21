@@ -2,22 +2,27 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, 
-  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare, Share2 
+  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare, Cloud, Info
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { showSuccess, showError } from '@/utils/toast';
 import DashboardLayout from '@/components/DashboardLayout';
 import { photoPickService } from '@/services/photoPickService';
+import { fetchPhotosFromDrive } from '@/services/googleDrive';
 import { cn } from '@/lib/utils';
 
 const AdminGalleryDetail = () => {
   const { id } = useParams();
   const [uploading, setUploading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<any[]>([]);
   const [galleryInfo, setGalleryInfo] = useState<any>(null);
+  const [driveFolderId, setDriveFolderId] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -37,6 +42,31 @@ const AdminGalleryDetail = () => {
     }
   };
 
+  const handleSyncDrive = async () => {
+    if (!driveFolderId) {
+      showError('Masukkan Folder ID Google Drive terlebih dahulu.');
+      return;
+    }
+
+    setSyncing(true);
+    try {
+      const drivePhotos = await fetchPhotosFromDrive(driveFolderId);
+      if (drivePhotos.length === 0) {
+        showError('Tidak ada foto ditemukan di folder tersebut.');
+        return;
+      }
+
+      // Simpan ke database via service
+      await photoPickService.syncDrivePhotos(id!, drivePhotos);
+      showSuccess(`${drivePhotos.length} foto berhasil disinkronisasi dari Drive!`);
+      loadData();
+    } catch (err: any) {
+      showError(err.message || 'Gagal sinkronisasi dari Google Drive.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
@@ -52,15 +82,6 @@ const AdminGalleryDetail = () => {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
-  };
-
-  const shareToWhatsApp = () => {
-    const galleryUrl = `${window.location.origin}/gallery/${id}`;
-    const accessCode = "ARYA2024"; // Nantinya ambil dari DB
-    const message = `Halo ${galleryInfo?.client_name || 'Klien'},\n\nFoto-foto Anda sudah siap untuk dipilih! Silakan buka link galeri di bawah ini:\n\n🔗 ${galleryUrl}\n🔑 Kode Akses: *${accessCode}*\n\nSilakan pilih maksimal ${galleryInfo?.max_selection || 30} foto terbaik Anda untuk kami proses ke tahap editing.\n\nTerima kasih,\n*Rupamakna Creative*`;
-    
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
   };
 
   const exportSelectionJSON = () => {
@@ -103,7 +124,7 @@ const AdminGalleryDetail = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={shareToWhatsApp}>
+            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent('Halo, ini link galeri Anda...')}`, '_blank')}>
               <MessageSquare className="mr-2 h-4 w-4" />
               Kirim ke WA
             </Button>
@@ -116,11 +137,44 @@ const AdminGalleryDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-6">
+            {/* Google Drive Sync Card */}
+            <Card className="border-none shadow-sm bg-blue-50/50 border-blue-100">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2 text-blue-900">
+                  <Cloud className="h-5 w-5" />
+                  Google Drive Sync
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-xs text-blue-700">Folder ID</Label>
+                  <Input 
+                    placeholder="Paste Folder ID di sini..." 
+                    className="bg-white border-blue-200 focus:ring-blue-500"
+                    value={driveFolderId}
+                    onChange={(e) => setDriveFolderId(e.target.value)}
+                  />
+                </div>
+                <Button 
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={handleSyncDrive}
+                  disabled={syncing}
+                >
+                  {syncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                  Sinkronisasi Foto
+                </Button>
+                <div className="flex items-start gap-2 text-[10px] text-blue-600 bg-blue-100/50 p-3 rounded-lg">
+                  <Info className="h-3 w-3 mt-0.5 shrink-0" />
+                  <p>Pastikan folder Google Drive diset ke "Anyone with the link can view" agar foto bisa tampil.</p>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Upload className="h-5 w-5 text-stone-900" />
-                  Upload Foto
+                  Upload Manual
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -147,36 +201,11 @@ const AdminGalleryDetail = () => {
                 )}
               </CardContent>
             </Card>
-
-            <Card className="border-none shadow-sm bg-stone-50 border-stone-100">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-stone-800">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Ringkasan Pilihan
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between text-xs">
-                  <span className="text-stone-500">Total Foto:</span>
-                  <span className="font-bold">{photos.length}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-stone-500">Terpilih:</span>
-                  <span className="font-bold text-green-600">{photos.filter(p => p.is_selected).length}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-stone-500">Status:</span>
-                  <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[10px]">
-                    {galleryInfo?.status === 'pending' ? 'Menunggu Pilihan' : 'Proses Edit'}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           <Card className="lg:col-span-2 border-none shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">Koleksi Foto</CardTitle>
+              <CardTitle className="text-lg">Koleksi Foto ({photos.length})</CardTitle>
               <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
                 <RefreshCw className={cn("mr-2 h-3 w-3", loading && "animate-spin")} /> Refresh
               </Button>

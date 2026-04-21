@@ -22,26 +22,35 @@ export const photoPickService = {
     return { ...gallery, photos } as Gallery;
   },
 
-  // Fungsi baru untuk upload file langsung ke Supabase Storage
+  async syncDrivePhotos(galleryId: string, drivePhotos: any[]) {
+    const inserts = drivePhotos.map(p => ({
+      gallery_id: galleryId,
+      filename: p.filename,
+      url: p.url,
+      is_selected: false,
+      drive_id: p.driveId
+    }));
+
+    const { error } = await supabase.from('photos').insert(inserts);
+    if (error) throw error;
+  },
+
   async uploadFiles(galleryId: string, files: File[]) {
     const uploadPromises = files.map(async (file) => {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `${galleryId}/${fileName}`;
 
-      // 1. Upload ke Storage Bucket 'photos'
       const { error: uploadError } = await supabase.storage
         .from('photos')
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      // 2. Ambil Public URL
       const { data: { publicUrl } } = supabase.storage
         .from('photos')
         .getPublicUrl(filePath);
 
-      // 3. Simpan metadata ke tabel 'photos'
       const { error: dbError } = await supabase
         .from('photos')
         .insert({

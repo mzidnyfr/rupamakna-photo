@@ -1,33 +1,37 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, CheckCircle2, FileUp, Copy, ExternalLink } from 'lucide-react';
+import { 
+  ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, 
+  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare 
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { showSuccess, showError } from '@/utils/toast';
 import DashboardLayout from '@/components/DashboardLayout';
 import { photoPickService } from '@/services/photoPickService';
+import { cn } from '@/lib/utils';
 
 const AdminGalleryDetail = () => {
   const { id } = useParams();
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<any[]>([]);
+  const [galleryInfo, setGalleryInfo] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadPhotos();
+    loadData();
   }, [id]);
 
-  const loadPhotos = async () => {
+  const loadData = async () => {
     setLoading(true);
     try {
-      // Dalam implementasi nyata, kita ambil data dari database
-      // Untuk sekarang kita gunakan simulasi jika database belum siap
       const data = await photoPickService.getGallery(id!);
+      setGalleryInfo(data);
       setPhotos(data.photos || []);
     } catch (err) {
-      console.error("Gagal memuat foto:", err);
+      console.error("Gagal memuat data:", err);
     } finally {
       setLoading(false);
     }
@@ -41,14 +45,39 @@ const AdminGalleryDetail = () => {
     try {
       await photoPickService.uploadFiles(id!, files);
       showSuccess(`${files.length} foto berhasil diunggah!`);
-      loadPhotos(); // Refresh data
+      loadData();
     } catch (err) {
-      showError('Gagal mengunggah. Pastikan Bucket "photos" di Supabase sudah dibuat dan diset PUBLIC.');
-      console.error(err);
+      showError('Gagal mengunggah. Pastikan koneksi internet stabil.');
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const exportSelectionJSON = () => {
+    const selectedPhotos = photos.filter(p => p.is_selected);
+    if (selectedPhotos.length === 0) {
+      showError('Belum ada foto yang dipilih oleh klien.');
+      return;
+    }
+
+    const exportData = {
+      gallery_id: id,
+      client: galleryInfo?.client_name || 'Client',
+      export_date: new Date().toISOString(),
+      selected_files: selectedPhotos.map(p => ({
+        filename: p.filename,
+        note: p.client_note || ''
+      }))
+    };
+
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `selection_${id}_${galleryInfo?.client_name || 'client'}.json`;
+    link.click();
+    showSuccess('File JSON berhasil diunduh. Gunakan script Python untuk menyalin file.');
   };
 
   const copyClientLink = () => {
@@ -66,21 +95,23 @@ const AdminGalleryDetail = () => {
               <ArrowLeft className="h-5 w-5" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold">Detail Galeri</h1>
-              <p className="text-sm text-gray-500">ID: {id}</p>
+              <h1 className="text-3xl font-bold">{galleryInfo?.client_name || 'Detail Galeri'}</h1>
+              <p className="text-sm text-gray-500">{galleryInfo?.event_name || 'Event'} • ID: {id}</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={copyClientLink}>
               <Copy className="mr-2 h-4 w-4" />
-              Salin Link Klien
+              Salin Link
             </Button>
-            <Link to={`/gallery/${id}`} target="_blank">
-              <Button variant="secondary">
-                <ExternalLink className="mr-2 h-4 w-4" />
-                Buka Galeri
-              </Button>
-            </Link>
+            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50">
+              <MessageSquare className="mr-2 h-4 w-4" />
+              Kirim WA
+            </Button>
+            <Button onClick={exportSelectionJSON} disabled={photos.filter(p => p.is_selected).length === 0}>
+              <Download className="mr-2 h-4 w-4" />
+              Ekspor JSON
+            </Button>
           </div>
         </div>
 
@@ -100,7 +131,6 @@ const AdminGalleryDetail = () => {
                 >
                   <FileUp className="h-10 w-10 text-gray-300 mb-2" />
                   <p className="text-sm font-medium text-gray-600">Klik untuk pilih file</p>
-                  <p className="text-xs text-gray-400 mt-1">Mendukung JPG, PNG (Max 5MB/file)</p>
                   <input 
                     type="file" 
                     ref={fileInputRef}
@@ -124,7 +154,7 @@ const AdminGalleryDetail = () => {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold flex items-center gap-2 text-indigo-800">
                   <CheckCircle2 className="h-4 w-4" />
-                  Status Galeri
+                  Ringkasan Pilihan
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -133,8 +163,14 @@ const AdminGalleryDetail = () => {
                   <span className="font-bold">{photos.length}</span>
                 </div>
                 <div className="flex justify-between text-xs">
+                  <span className="text-indigo-700">Terpilih:</span>
+                  <span className="font-bold text-green-600">{photos.filter(p => p.is_selected).length}</span>
+                </div>
+                <div className="flex justify-between text-xs">
                   <span className="text-indigo-700">Status:</span>
-                  <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[10px]">Menunggu Pilihan</Badge>
+                  <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[10px]">
+                    {galleryInfo?.status === 'pending' ? 'Menunggu Pilihan' : 'Proses Edit'}
+                  </Badge>
                 </div>
               </CardContent>
             </Card>
@@ -143,7 +179,7 @@ const AdminGalleryDetail = () => {
           <Card className="lg:col-span-2 border-none shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">Koleksi Foto</CardTitle>
-              <Button variant="outline" size="sm" onClick={loadPhotos} disabled={loading}>
+              <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
                 <RefreshCw className={cn("mr-2 h-3 w-3", loading && "animate-spin")} /> Refresh
               </Button>
             </CardHeader>
@@ -155,12 +191,15 @@ const AdminGalleryDetail = () => {
               ) : photos.length === 0 ? (
                 <div className="py-20 text-center border-2 border-dashed rounded-xl text-gray-400">
                   <ImageOff className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                  <p>Belum ada foto. Silakan unggah foto pertama Anda.</p>
+                  <p>Belum ada foto.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {photos.map((photo) => (
-                    <div key={photo.id} className="group relative aspect-square rounded-lg overflow-hidden border bg-gray-100">
+                    <div key={photo.id} className={cn(
+                      "group relative aspect-square rounded-lg overflow-hidden border transition-all",
+                      photo.is_selected ? "ring-2 ring-green-500 border-transparent" : "bg-gray-100"
+                    )}>
                       <img 
                         src={photo.url} 
                         className="h-full w-full object-cover" 
@@ -171,7 +210,7 @@ const AdminGalleryDetail = () => {
                         {photo.filename}
                       </div>
                       {photo.is_selected && (
-                        <div className="absolute top-2 right-2 bg-green-500 text-white p-1 rounded-full">
+                        <div className="absolute top-2 right-2 bg-green-500 text-white p-1 rounded-full shadow-lg">
                           <CheckCircle2 className="h-3 w-3" />
                         </div>
                       )}
@@ -187,5 +226,4 @@ const AdminGalleryDetail = () => {
   );
 };
 
-import { cn } from '@/lib/utils';
 export default AdminGalleryDetail;

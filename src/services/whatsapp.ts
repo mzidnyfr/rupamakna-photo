@@ -14,8 +14,6 @@ export const sendWhatsAppMessage = async (
       {
         target: target,
         message: message,
-        // In a real scenario, you'd upload the PDF to a public URL first
-        // url: 'https://your-storage.com/invoice.pdf' 
       },
       {
         headers: {

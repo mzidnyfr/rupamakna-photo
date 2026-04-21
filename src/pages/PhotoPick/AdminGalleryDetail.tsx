@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, 
-  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare 
+  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare, Share2 
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,15 @@ const AdminGalleryDetail = () => {
     }
   };
 
+  const shareToWhatsApp = () => {
+    const galleryUrl = `${window.location.origin}/gallery/${id}`;
+    const accessCode = "ARYA2024"; // Nantinya ambil dari DB
+    const message = `Halo ${galleryInfo?.client_name || 'Klien'},\n\nFoto-foto Anda sudah siap untuk dipilih! Silakan buka link galeri di bawah ini:\n\n🔗 ${galleryUrl}\n🔑 Kode Akses: *${accessCode}*\n\nSilakan pilih maksimal ${galleryInfo?.max_selection || 30} foto terbaik Anda untuk kami proses ke tahap editing.\n\nTerima kasih,\n*Rupamakna Creative*`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+  };
+
   const exportSelectionJSON = () => {
     const selectedPhotos = photos.filter(p => p.is_selected);
     if (selectedPhotos.length === 0) {
@@ -77,13 +86,7 @@ const AdminGalleryDetail = () => {
     link.href = url;
     link.download = `selection_${id}_${galleryInfo?.client_name || 'client'}.json`;
     link.click();
-    showSuccess('File JSON berhasil diunduh. Gunakan script Python untuk menyalin file.');
-  };
-
-  const copyClientLink = () => {
-    const link = `${window.location.origin}/gallery/${id}`;
-    navigator.clipboard.writeText(link);
-    showSuccess('Link galeri klien berhasil disalin!');
+    showSuccess('File JSON berhasil diunduh.');
   };
 
   return (
@@ -100,13 +103,9 @@ const AdminGalleryDetail = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={copyClientLink}>
-              <Copy className="mr-2 h-4 w-4" />
-              Salin Link
-            </Button>
-            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50">
+            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={shareToWhatsApp}>
               <MessageSquare className="mr-2 h-4 w-4" />
-              Kirim WA
+              Kirim ke WA
             </Button>
             <Button onClick={exportSelectionJSON} disabled={photos.filter(p => p.is_selected).length === 0}>
               <Download className="mr-2 h-4 w-4" />
@@ -120,7 +119,7 @@ const AdminGalleryDetail = () => {
             <Card className="border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Upload className="h-5 w-5 text-indigo-600" />
+                  <Upload className="h-5 w-5 text-stone-900" />
                   Upload Foto
                 </CardTitle>
               </CardHeader>
@@ -140,9 +139,8 @@ const AdminGalleryDetail = () => {
                     className="hidden" 
                   />
                 </div>
-                
                 {uploading && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-indigo-600 font-medium">
+                  <div className="flex items-center justify-center gap-2 text-sm text-stone-600 font-medium">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Sedang mengunggah...
                   </div>
@@ -150,24 +148,24 @@ const AdminGalleryDetail = () => {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-sm bg-indigo-50/50 border-indigo-100">
+            <Card className="border-none shadow-sm bg-stone-50 border-stone-100">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-indigo-800">
+                <CardTitle className="text-sm font-bold flex items-center gap-2 text-stone-800">
                   <CheckCircle2 className="h-4 w-4" />
                   Ringkasan Pilihan
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex justify-between text-xs">
-                  <span className="text-indigo-700">Total Foto:</span>
+                  <span className="text-stone-500">Total Foto:</span>
                   <span className="font-bold">{photos.length}</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-indigo-700">Terpilih:</span>
+                  <span className="text-stone-500">Terpilih:</span>
                   <span className="font-bold text-green-600">{photos.filter(p => p.is_selected).length}</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-indigo-700">Status:</span>
+                  <span className="text-stone-500">Status:</span>
                   <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[10px]">
                     {galleryInfo?.status === 'pending' ? 'Menunggu Pilihan' : 'Proses Edit'}
                   </Badge>
@@ -186,7 +184,7 @@ const AdminGalleryDetail = () => {
             <CardContent>
               {loading ? (
                 <div className="py-20 flex justify-center">
-                  <Loader2 className="h-8 w-8 text-indigo-600 animate-spin" />
+                  <Loader2 className="h-8 w-8 text-stone-900 animate-spin" />
                 </div>
               ) : photos.length === 0 ? (
                 <div className="py-20 text-center border-2 border-dashed rounded-xl text-gray-400">
@@ -206,9 +204,6 @@ const AdminGalleryDetail = () => {
                         alt={photo.filename}
                         loading="lazy"
                       />
-                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white text-[10px] truncate">
-                        {photo.filename}
-                      </div>
                       {photo.is_selected && (
                         <div className="absolute top-2 right-2 bg-green-500 text-white p-1 rounded-full shadow-lg">
                           <CheckCircle2 className="h-3 w-3" />

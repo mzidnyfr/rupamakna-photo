@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe } from 'lucide-react';
+import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VENDORS } from '@/data/vendors';
 
@@ -9,6 +9,12 @@ const Index = () => {
     'rm-capture': Camera,
     'rupamakna': GraduationCap,
   };
+
+  const steps = [
+    { title: 'Pilih Layanan', desc: 'Pilih paket foto yang sesuai dengan kebutuhan momen Anda.', icon: ImageIcon },
+    { title: 'Isi Data & Bayar DP', desc: 'Lengkapi detail acara dan amankan jadwal dengan transfer DP 30%.', icon: CreditCard },
+    { title: 'Otomasi Berjalan', desc: 'Sistem akan otomatis mencatat di kalender, membuat invoice, dan mengirim WA.', icon: Zap },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -35,14 +41,6 @@ const Index = () => {
 
       {/* Hero Section */}
       <section className="relative pt-24 pb-20 px-4 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-[0.03] pointer-events-none">
-          <div className="grid grid-cols-6 gap-4 h-full">
-            {[...Array(24)].map((_, i) => (
-              <div key={i} className="border-r border-stone-900 h-full" />
-            ))}
-          </div>
-        </div>
-
         <div className="max-w-5xl mx-auto text-center">
           <Badge className="mb-6 bg-stone-100 text-stone-900 hover:bg-stone-100 border-none px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase">
             Official Booking System
@@ -68,6 +66,23 @@ const Index = () => {
         </div>
       </section>
 
+      {/* How it Works */}
+      <section className="py-20 border-y bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {steps.map((step, i) => (
+              <div key={i} className="flex flex-col items-center text-center space-y-4">
+                <div className="h-16 w-16 bg-stone-50 rounded-2xl flex items-center justify-center text-stone-900 border border-stone-100">
+                  <step.icon className="h-8 w-8" />
+                </div>
+                <h3 className="text-xl font-bold">{step.title}</h3>
+                <p className="text-stone-500 text-sm leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Services Grid */}
       <section id="services" className="py-24 bg-stone-50">
         <div className="max-w-7xl mx-auto px-4">
@@ -75,14 +90,6 @@ const Index = () => {
             <div>
               <h2 className="text-4xl font-bold text-stone-900 tracking-tight">Layanan Kami</h2>
               <p className="text-stone-500 mt-2">Pilih kategori layanan yang sesuai dengan kebutuhan Anda.</p>
-            </div>
-            <div className="flex gap-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-stone-400">
-                <Instagram className="h-4 w-4" /> @rupamakna
-              </div>
-              <div className="flex items-center gap-2 text-sm font-medium text-stone-400">
-                <Globe className="h-4 w-4" /> rupamakna.cr
-              </div>
             </div>
           </div>
 
@@ -157,7 +164,6 @@ const Index = () => {
   );
 };
 
-// Helper component for Index
 const Badge = ({ children, className }: { children: React.ReactNode, className?: string }) => (
   <span className={`inline-block ${className}`}>
     {children}

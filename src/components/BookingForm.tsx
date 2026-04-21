@@ -70,19 +70,24 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     setStep(1);
   };
 
-  const toggleAddOn = (id: string) => {
-    setFormData(prev => ({
-      ...prev,
-      selectedAddOns: prev.selectedAddOns.includes(id)
-        ? prev.selectedAddOns.filter(item => item !== id)
-        : [...prev.selectedAddOns, id]
-    }));
-  };
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setProofFile(e.target.files[0]);
     }
+  };
+
+  const handleDownloadInvoice = () => {
+    const blob = generateInvoicePDF({
+      ...formData,
+      vendorName: vendor.name,
+      packageName: selectedPackage.name,
+      totalPrice: totalPrice
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Invoice_${formData.clientName || formData.groomName}.pdf`;
+    link.click();
   };
 
   const handleSubmitFinal = async () => {
@@ -149,9 +154,14 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
             <h3 className="text-2xl font-bold text-gray-900">Booking Berhasil!</h3>
             <p className="text-gray-600 px-6">Data pesanan Anda telah tersimpan. Kami akan segera menghubungi Anda via WhatsApp.</p>
           </div>
-          <Button variant="outline" onClick={() => setStep(0)} className="h-12 w-full max-w-xs">
-            Buat Pesanan Baru
-          </Button>
+          <div className="flex flex-col gap-3 w-full max-w-xs">
+            <Button onClick={handleDownloadInvoice} className="h-12 bg-stone-900 text-white">
+              <Download className="mr-2 h-4 w-4" /> Unduh Invoice PDF
+            </Button>
+            <Button variant="outline" onClick={() => setStep(0)} className="h-12">
+              Buat Pesanan Baru
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );

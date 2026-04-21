@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText } from 'lucide-react';
+import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText, Star, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VENDORS } from '@/data/vendors';
 import PortfolioGrid from '@/components/PortfolioGrid';
@@ -8,6 +8,7 @@ import logoRm from '@/assets/logo_rm_capture.png';
 import philosophyBg from '@/assets/philosophy_bg.png';
 import p13 from '@/assets/portfolio/p13.jpg';
 import p14 from '@/assets/portfolio/p14.jpg';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const Index = () => {
   const vendorIcons: Record<string, any> = {
@@ -19,6 +20,12 @@ const Index = () => {
     { title: 'Pilih Layanan', desc: 'Pilih paket foto yang sesuai dengan kebutuhan momen Anda.', icon: ImageIcon },
     { title: 'Isi Data & Bayar DP', desc: 'Lengkapi detail acara dan amankan jadwal dengan transfer DP 30%.', icon: CreditCard },
     { title: 'Otomasi Berjalan', desc: 'Sistem akan otomatis mencatat di kalender, membuat invoice, dan mengirim WA.', icon: Zap },
+  ];
+
+  const testimonials = [
+    { name: 'Sarah Jenkins', role: 'Wedding Client', text: 'Proses bookingnya sangat mudah dan profesional. Hasil fotonya benar-benar menangkap emosi kami hari itu.' },
+    { name: 'Michael Chen', role: 'Portrait Client', text: 'Sistem Photo Pick-nya sangat membantu saya memilih foto dari rumah. Sangat efisien!' },
+    { name: 'Emma Wilson', role: 'Corporate Client', text: 'Invoice otomatis dan pengingat WA sangat membantu koordinasi tim kami. Highly recommended!' },
   ];
 
   return (
@@ -95,7 +102,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Portfolio Section (New) */}
+      {/* Portfolio Section */}
       <section id="portfolio" className="py-32 bg-white">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
@@ -113,8 +120,32 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Testimonials Section (New) */}
+      <section className="py-32 bg-stone-50 border-y">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-20">
+            <p className="text-[10px] font-black text-stone-400 uppercase tracking-[0.4em] mb-4">Testimonials</p>
+            <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Apa Kata Mereka</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {testimonials.map((t, i) => (
+              <Card key={i} className="p-8 border-none shadow-sm bg-white rounded-none">
+                <div className="flex gap-1 mb-6">
+                  {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 fill-stone-900 text-stone-900" />)}
+                </div>
+                <p className="text-stone-600 italic font-light leading-relaxed mb-8">"{t.text}"</p>
+                <div>
+                  <p className="font-bold text-sm uppercase tracking-widest">{t.name}</p>
+                  <p className="text-[10px] text-stone-400 uppercase tracking-widest mt-1">{t.role}</p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Services Grid */}
-      <section id="services" className="py-32 bg-stone-50 border-y">
+      <section id="services" className="py-32 bg-white">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-20">
             <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Layanan Kami</h2>
@@ -126,7 +157,7 @@ const Index = () => {
               const Icon = vendorIcons[id];
               return (
                 <Link key={id} to={`/book/${id}`} className="group">
-                  <div className="h-full bg-white p-12 rounded-none border border-transparent hover:border-stone-900 hover:shadow-2xl transition-all duration-700 flex flex-col relative overflow-hidden">
+                  <div className="h-full bg-stone-50 p-12 rounded-none border border-transparent hover:border-stone-900 hover:bg-white hover:shadow-2xl transition-all duration-700 flex flex-col relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-12 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity">
                       <Icon className="h-48 w-48" />
                     </div>
@@ -153,68 +184,33 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Price Guide Section */}
-      <section id="price-guide" className="py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
-            <div>
-              <p className="text-[10px] font-black text-stone-400 uppercase tracking-[0.4em] mb-4">Investment</p>
-              <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Price Guide</h2>
-            </div>
-            <Button variant="outline" className="rounded-none border-stone-900 text-stone-900 uppercase tracking-widest text-[10px] font-bold h-12 px-8">
-              <FileText className="mr-2 h-4 w-4" /> Download Full Catalog
-            </Button>
+      {/* FAQ Section (New) */}
+      <section className="py-32 bg-stone-50 border-t">
+        <div className="max-w-3xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <HelpCircle className="h-12 w-12 text-stone-300 mx-auto mb-6" />
+            <h2 className="text-4xl font-black text-stone-900 tracking-tighter uppercase">Pertanyaan Umum</h2>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
-              <img 
-                src={p13} 
-                alt="Wedding Price Guide" 
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-              />
-              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-8 text-center">
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Wedding Story</h3>
-                <p className="text-sm font-light tracking-widest uppercase mb-8">Mulai dari Rp 1.950.000</p>
-                <Link to="/book/rm-capture">
-                  <Button className="bg-white text-stone-900 rounded-none uppercase tracking-widest text-[10px] font-bold px-8">Lihat Paket</Button>
-                </Link>
-              </div>
-            </div>
-            <div className="group relative aspect-[4/5] overflow-hidden bg-stone-200">
-              <img 
-                src={p14} 
-                alt="Graduation Price Guide" 
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-              />
-              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-8 text-center">
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Creative Studio</h3>
-                <p className="text-sm font-light tracking-widest uppercase mb-8">Mulai dari Rp 250.000</p>
-                <Link to="/book/rupamakna">
-                  <Button className="bg-white text-stone-900 rounded-none uppercase tracking-widest text-[10px] font-bold px-8">Lihat Paket</Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it Works */}
-      <section className="py-24 bg-stone-50 border-t">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
-            {steps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center text-center space-y-6">
-                <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center text-stone-900 shadow-sm border border-stone-100">
-                  <step.icon className="h-8 w-8" />
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold uppercase tracking-widest">{step.title}</h3>
-                  <p className="text-stone-500 text-sm font-light leading-relaxed px-4">{step.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1" className="border-stone-200">
+              <AccordionTrigger className="text-sm font-bold uppercase tracking-widest hover:no-underline">Berapa lama proses editing foto?</AccordionTrigger>
+              <AccordionContent className="text-stone-500 font-light leading-relaxed">
+                Proses editing standar memakan waktu 7-14 hari kerja tergantung pada paket yang dipilih. Untuk paket Wedding, bisa memakan waktu hingga 21 hari kerja.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2" className="border-stone-200">
+              <AccordionTrigger className="text-sm font-bold uppercase tracking-widest hover:no-underline">Apakah saya mendapatkan semua file mentah?</AccordionTrigger>
+              <AccordionContent className="text-stone-500 font-light leading-relaxed">
+                Ya, kami memberikan semua file foto (un-edited) melalui Google Drive, namun kami sangat menyarankan untuk menggunakan file yang sudah diedit untuk hasil terbaik.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3" className="border-stone-200">
+              <AccordionTrigger className="text-sm font-bold uppercase tracking-widest hover:no-underline">Bagaimana sistem pembayarannya?</AccordionTrigger>
+              <AccordionContent className="text-stone-500 font-light leading-relaxed">
+                Pembayaran dilakukan dalam dua tahap: DP 30% saat booking untuk mengamankan jadwal, dan pelunasan 70% dilakukan pada hari H setelah sesi foto selesai.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </section>
 

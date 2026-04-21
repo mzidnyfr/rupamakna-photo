@@ -8,12 +8,14 @@ import {
   Clock,
   ArrowRight,
   Copy,
-  ExternalLink
+  ExternalLink,
+  Activity
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import DashboardCharts from './DashboardCharts';
+import RecentActivity from './RecentActivity';
 import { showSuccess } from '@/utils/toast';
 
 const VendorDashboard = () => {
@@ -24,14 +26,8 @@ const VendorDashboard = () => {
     { title: 'Pendapatan', value: 'Rp 12.450.000', icon: TrendingUp, color: 'text-indigo-600' },
   ];
 
-  const recentBookings = [
-    { id: '1', client: 'Sarah Jenkins', date: '2024-05-20', type: 'Wedding', status: 'Dikonfirmasi' },
-    { id: '2', client: 'Michael Chen', date: '2024-05-22', type: 'Portrait', status: 'Menunggu' },
-    { id: '3', client: 'Emma Wilson', date: '2024-05-25', type: 'Corporate', status: 'Dikonfirmasi' },
-  ];
-
   const copyBookingLink = () => {
-    const link = `${window.location.origin}/book/my-studio`;
+    const link = `${window.location.origin}/book/rupamakna`;
     navigator.clipboard.writeText(link);
     showSuccess('Link booking berhasil disalin!');
   };
@@ -51,7 +47,7 @@ const VendorDashboard = () => {
             </Button>
           </Link>
           <Link to="/calendar">
-            <Button className="bg-indigo-600">
+            <Button className="bg-stone-900 text-white">
               <CalendarIcon className="mr-2 h-4 w-4" />
               Lihat Kalender
             </Button>
@@ -60,7 +56,7 @@ const VendorDashboard = () => {
       </div>
 
       {/* Booking Link Card */}
-      <Card className="bg-indigo-600 text-white border-none shadow-lg overflow-hidden relative">
+      <Card className="bg-stone-900 text-white border-none shadow-lg overflow-hidden relative">
         <div className="absolute top-0 right-0 p-8 opacity-10">
           <Copy className="h-32 w-32" />
         </div>
@@ -68,18 +64,18 @@ const VendorDashboard = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Link Booking Publik Anda</h2>
-              <p className="text-indigo-100">Bagikan link ini ke klien Anda untuk mulai menerima pesanan otomatis.</p>
+              <p className="text-stone-400">Bagikan link ini ke klien Anda untuk mulai menerima pesanan otomatis.</p>
             </div>
             <div className="flex gap-3 w-full md:w-auto">
               <Button 
                 onClick={copyBookingLink}
-                className="bg-white text-indigo-600 hover:bg-indigo-50 flex-1 md:flex-none"
+                className="bg-white text-stone-900 hover:bg-stone-100 flex-1 md:flex-none"
               >
                 <Copy className="mr-2 h-4 w-4" />
                 Salin Link
               </Button>
-              <Link to="/book/my-studio" target="_blank">
-                <Button variant="outline" className="border-white text-white hover:bg-indigo-700 flex-1 md:flex-none">
+              <Link to="/book/rupamakna" target="_blank">
+                <Button variant="outline" className="border-white text-white hover:bg-stone-800 flex-1 md:flex-none">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Pratinjau
                 </Button>
@@ -103,75 +99,72 @@ const VendorDashboard = () => {
         ))}
       </div>
 
-      <DashboardCharts />
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Pesanan Terbaru</CardTitle>
-            <Link to="/bookings" className="text-sm text-indigo-600 hover:underline flex items-center">
-              Lihat semua <ArrowRight className="ml-1 h-3 w-3" />
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {recentBookings.map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between p-4 border rounded-xl hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
-                      {booking.client[0]}
-                    </div>
-                    <div>
-                      <p className="font-medium">{booking.client}</p>
-                      <p className="text-sm text-gray-500">{booking.type} • {booking.date}</p>
-                    </div>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    booking.status === 'Dikonfirmasi' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                  }`}>
-                    {booking.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="lg:col-span-2 space-y-8">
+          <DashboardCharts />
+          
+          <Card className="border-none shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-stone-900" />
+                Aktivitas Terbaru
+              </CardTitle>
+              <Button variant="ghost" size="sm" className="text-stone-500">Lihat Semua</Button>
+            </CardHeader>
+            <CardContent>
+              <RecentActivity />
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle>Status Otomasi</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded bg-blue-100 flex items-center justify-center">
-                  <CalendarIcon className="h-4 w-4 text-blue-600" />
+        <div className="space-y-8">
+          <Card className="border-none shadow-sm">
+            <CardHeader>
+              <CardTitle>Status Otomasi</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded bg-blue-100 flex items-center justify-center">
+                    <CalendarIcon className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-medium">Google Calendar</span>
                 </div>
-                <span className="text-sm font-medium">Google Calendar</span>
+                <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded bg-green-100 flex items-center justify-center">
-                  <Users className="h-4 w-4 text-green-600" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded bg-green-100 flex items-center justify-center">
+                    <Users className="h-4 w-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium">WhatsApp (Fonnte)</span>
                 </div>
-                <span className="text-sm font-medium">WhatsApp (Fonnte)</span>
+                <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">TERHUBUNG</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded bg-indigo-100 flex items-center justify-center">
-                  <TrendingUp className="h-4 w-4 text-indigo-600" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded bg-indigo-100 flex items-center justify-center">
+                    <TrendingUp className="h-4 w-4 text-indigo-600" />
+                  </div>
+                  <span className="text-sm font-medium">Invoice PDF</span>
                 </div>
-                <span className="text-sm font-medium">Invoice PDF</span>
+                <span className="text-xs text-green-600 font-bold">AKTIF</span>
               </div>
-              <span className="text-xs text-green-600 font-bold">AKTIF</span>
-            </div>
-            <Button className="w-full mt-4" variant="outline">Tes Otomasi</Button>
-          </CardContent>
-        </Card>
+              <Button className="w-full mt-4" variant="outline">Tes Otomasi</Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-stone-50">
+            <CardHeader>
+              <CardTitle className="text-sm">Tips Hari Ini</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-stone-500 leading-relaxed">
+                "Jangan lupa untuk mengecek folder Google Drive secara berkala untuk memastikan semua bukti transfer terunggah dengan benar."
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

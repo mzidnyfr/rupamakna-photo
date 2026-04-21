@@ -1,62 +1,114 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Zap, ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video } from 'lucide-react';
+import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { MadeWithDyad } from "@/components/made-with-dyad";
 import { VENDORS } from '@/data/vendors';
-import Pricing from '@/components/Pricing';
 
 const Index = () => {
   const vendorIcons: Record<string, any> = {
     'rm-capture': Camera,
     'rupamakna': GraduationCap,
-    'arutala': ImageIcon,
-    'sehari-selamanya': Video,
   };
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Navigation */}
       <nav className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-indigo-600 p-1.5 rounded-lg">
-              <Zap className="h-6 w-6 text-white" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-stone-900 p-2 rounded-lg">
+              <span className="text-white font-black text-xl tracking-tighter">RM</span>
             </div>
-            <span className="text-xl font-bold tracking-tight">BookFlow</span>
+            <div className="flex flex-col">
+              <span className="text-lg font-bold tracking-tight leading-none">RUPAMAKNA</span>
+              <span className="text-[10px] font-medium tracking-[0.3em] text-stone-500 uppercase">Creative Studio</span>
+            </div>
           </div>
           <div className="flex items-center gap-4">
             <Link to="/dashboard">
-              <Button variant="ghost" className="text-sm font-medium">Vendor Login</Button>
+              <Button variant="ghost" className="text-sm font-medium text-stone-600">Admin Portal</Button>
             </Link>
+            <Button className="bg-stone-900 text-white rounded-full px-6 hidden md:flex">Hubungi Kami</Button>
           </div>
         </div>
       </nav>
 
-      <section className="pt-20 pb-16 px-4">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-black text-gray-900 tracking-tight mb-6">
-            Pilih Vendor & <span className="text-indigo-600">Booking Sekarang.</span>
-          </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-12">
-            Sistem reservasi otomatis untuk layanan kreatif terbaik. Cepat, mudah, dan terintegrasi.
-          </p>
+      {/* Hero Section */}
+      <section className="relative pt-24 pb-20 px-4 overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-[0.03] pointer-events-none">
+          <div className="grid grid-cols-6 gap-4 h-full">
+            {[...Array(24)].map((_, i) => (
+              <div key={i} className="border-r border-stone-900 h-full" />
+            ))}
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="max-w-5xl mx-auto text-center">
+          <Badge className="mb-6 bg-stone-100 text-stone-900 hover:bg-stone-100 border-none px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase">
+            Official Booking System
+          </Badge>
+          <h1 className="text-6xl md:text-8xl font-black text-stone-900 tracking-tighter mb-8 leading-[0.9]">
+            WE CAPTURE <br />
+            <span className="text-stone-400 italic font-light">YOUR MEANING.</span>
+          </h1>
+          <p className="text-xl text-stone-500 max-w-2xl mx-auto mb-12 font-light leading-relaxed">
+            Sistem reservasi mandiri untuk layanan fotografi dan videografi profesional Rupamakna Creative. Pilih layanan dan amankan jadwal Anda secara otomatis.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="#services">
+              <Button size="lg" className="bg-stone-900 text-white rounded-full px-10 h-14 text-lg font-bold group">
+                Lihat Layanan <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </a>
+            <Button size="lg" variant="outline" className="rounded-full px-10 h-14 text-lg font-medium border-stone-200">
+              Portfolio Kami
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Grid */}
+      <section id="services" className="py-24 bg-stone-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div>
+              <h2 className="text-4xl font-bold text-stone-900 tracking-tight">Layanan Kami</h2>
+              <p className="text-stone-500 mt-2">Pilih kategori layanan yang sesuai dengan kebutuhan Anda.</p>
+            </div>
+            <div className="flex gap-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-stone-400">
+                <Instagram className="h-4 w-4" /> @rupamakna
+              </div>
+              <div className="flex items-center gap-2 text-sm font-medium text-stone-400">
+                <Globe className="h-4 w-4" /> rupamakna.cr
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {Object.entries(VENDORS).map(([id, vendor]) => {
               const Icon = vendorIcons[id];
               return (
                 <Link key={id} to={`/book/${id}`} className="group">
-                  <div className="h-full bg-white p-8 rounded-3xl border-2 border-gray-100 hover:border-indigo-600 hover:shadow-2xl hover:shadow-indigo-100 transition-all duration-300 text-left flex flex-col">
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 bg-${vendor.color}-50 group-hover:scale-110 transition-transform`}>
-                      <Icon className={`h-7 w-7 text-${vendor.color}-600`} />
+                  <div className="h-full bg-white p-10 rounded-[2.5rem] border border-stone-100 hover:border-stone-900 hover:shadow-2xl hover:shadow-stone-200 transition-all duration-500 text-left flex flex-col relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity">
+                      <Icon className="h-40 w-40" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{vendor.name}</h3>
-                    <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-4">{vendor.category}</p>
-                    <p className="text-gray-500 text-sm leading-relaxed mb-8 flex-1">
+                    
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-8 bg-stone-900 text-white group-hover:scale-110 transition-transform duration-500">
+                      <Icon className="h-8 w-8" />
+                    </div>
+                    
+                    <h3 className="text-3xl font-bold text-stone-900 mb-2">{vendor.name}</h3>
+                    <p className="text-xs font-black text-stone-400 uppercase tracking-[0.3em] mb-6">{vendor.category}</p>
+                    
+                    <p className="text-stone-500 text-lg font-light leading-relaxed mb-10 flex-1 max-w-md">
                       {vendor.description}
                     </p>
-                    <div className="flex items-center text-sm font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
-                      Pesan Sekarang <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    
+                    <div className="flex items-center text-sm font-black text-stone-900 uppercase tracking-widest group-hover:gap-4 transition-all">
+                      Booking Sekarang <ArrowRight className="ml-2 h-5 w-5" />
                     </div>
                   </div>
                 </Link>
@@ -66,16 +118,50 @@ const Index = () => {
         </div>
       </section>
 
-      <Pricing />
-
-      <footer className="bg-gray-50 border-t py-12">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-gray-500 text-sm mb-4">© 2024 BookFlow Automation System.</p>
-          <MadeWithDyad />
+      {/* Footer */}
+      <footer className="bg-white border-t py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="bg-stone-900 p-2 rounded-lg">
+                  <span className="text-white font-black text-xl tracking-tighter">RM</span>
+                </div>
+                <span className="text-xl font-bold tracking-tight">RUPAMAKNA</span>
+              </div>
+              <p className="text-stone-500 font-light leading-relaxed">
+                Jl. Indragiri, RT 01 / RW 01, Dukuh Masaran, Desa Nambak, Kec. Bungkal, Kab. Ponorogo, Jawa Timur.
+              </p>
+            </div>
+            <div className="space-y-6">
+              <h4 className="font-bold uppercase tracking-widest text-xs text-stone-400">Kontak</h4>
+              <ul className="space-y-4 text-stone-900 font-medium">
+                <li>0852-3511-1741</li>
+                <li>hello@rupamakna.cr</li>
+              </ul>
+            </div>
+            <div className="space-y-6">
+              <h4 className="font-bold uppercase tracking-widest text-xs text-stone-400">Social Media</h4>
+              <ul className="space-y-4 text-stone-900 font-medium">
+                <li>Instagram: @rupamakna</li>
+                <li>Instagram: @rm.capture</li>
+              </ul>
+            </div>
+          </div>
+          <div className="pt-12 border-t border-stone-100 text-center">
+            <p className="text-stone-400 text-xs uppercase tracking-[0.5em]">© 2024 RUPAMAKNA CREATIVE STUDIO</p>
+          </div>
         </div>
       </footer>
     </div>
   );
 };
+
+// Helper component for Index
+const Badge = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <span className={`inline-block ${className}`}>
+    {children}
+  </span>
+);
 
 export default Index;

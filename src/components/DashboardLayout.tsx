@@ -5,11 +5,11 @@ import {
   Calendar, 
   Users, 
   Settings, 
-  Zap,
   LogOut,
   Menu,
   X,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Camera
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -31,11 +31,14 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar for Desktop */}
       <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 bg-white border-r z-50">
-        <div className="p-6 flex items-center gap-2">
-          <div className="bg-indigo-600 p-1.5 rounded-lg">
-            <Zap className="h-6 w-6 text-white" />
+        <div className="p-6 flex items-center gap-3">
+          <div className="bg-stone-900 p-1.5 rounded-lg">
+            <span className="text-white font-black text-sm">RM</span>
           </div>
-          <span className="text-xl font-bold tracking-tight">BookFlow</span>
+          <div className="flex flex-col">
+            <span className="text-sm font-bold tracking-tight leading-none">RUPAMAKNA</span>
+            <span className="text-[8px] font-medium tracking-widest text-stone-400 uppercase">Creative</span>
+          </div>
         </div>
         
         <nav className="flex-1 px-4 space-y-1 mt-4">
@@ -46,7 +49,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
               className={cn(
                 "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                 location.pathname === item.href
-                  ? "bg-indigo-50 text-indigo-600"
+                  ? "bg-stone-900 text-white"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
               )}
             >
@@ -67,8 +70,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b flex items-center justify-between px-4 z-50">
         <div className="flex items-center gap-2">
-          <Zap className="h-6 w-6 text-indigo-600" />
-          <span className="font-bold">BookFlow</span>
+          <div className="bg-stone-900 p-1 rounded">
+            <span className="text-white font-black text-xs">RM</span>
+          </div>
+          <span className="font-bold text-sm">RUPAMAKNA</span>
         </div>
         <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
           {isMobileMenuOpen ? <X /> : <Menu />}
@@ -87,7 +92,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium",
                   location.pathname === item.href
-                    ? "bg-indigo-50 text-indigo-600"
+                    ? "bg-stone-900 text-white"
                     : "text-gray-600"
                 )}
               >

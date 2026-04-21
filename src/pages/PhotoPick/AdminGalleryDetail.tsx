@@ -56,7 +56,6 @@ const AdminGalleryDetail = () => {
         return;
       }
 
-      // Simpan ke database via service
       await photoPickService.syncDrivePhotos(id!, drivePhotos);
       showSuccess(`${drivePhotos.length} foto berhasil disinkronisasi dari Drive!`);
       loadData();
@@ -65,6 +64,14 @@ const AdminGalleryDetail = () => {
     } finally {
       setSyncing(false);
     }
+  };
+
+  const shareToWhatsApp = () => {
+    const portalUrl = `${window.location.origin}/portal/${id}`;
+    const message = `Halo ${galleryInfo?.client_name || 'Klien'},\n\nKabar gembira! Project fotografi Anda sedang diproses. Anda dapat memantau progres, mengunduh invoice, dan memilih foto melalui Portal Klien pribadi Anda di sini:\n\n🔗 ${portalUrl}\n\nTerima kasih telah memilih kami untuk mengabadikan momen Anda.\n\nSalam,\n*Rupamakna Creative*`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,7 +131,7 @@ const AdminGalleryDetail = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent('Halo, ini link galeri Anda...')}`, '_blank')}>
+            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={shareToWhatsApp}>
               <MessageSquare className="mr-2 h-4 w-4" />
               Kirim ke WA
             </Button>
@@ -137,7 +144,6 @@ const AdminGalleryDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-6">
-            {/* Google Drive Sync Card */}
             <Card className="border-none shadow-sm bg-blue-50/50 border-blue-100">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2 text-blue-900">
@@ -163,10 +169,6 @@ const AdminGalleryDetail = () => {
                   {syncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                   Sinkronisasi Foto
                 </Button>
-                <div className="flex items-start gap-2 text-[10px] text-blue-600 bg-blue-100/50 p-3 rounded-lg">
-                  <Info className="h-3 w-3 mt-0.5 shrink-0" />
-                  <p>Pastikan folder Google Drive diset ke "Anyone with the link can view" agar foto bisa tampil.</p>
-                </div>
               </CardContent>
             </Card>
 
@@ -193,12 +195,6 @@ const AdminGalleryDetail = () => {
                     className="hidden" 
                   />
                 </div>
-                {uploading && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-stone-600 font-medium">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Sedang mengunggah...
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>

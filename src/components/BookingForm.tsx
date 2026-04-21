@@ -2,13 +2,12 @@ import React, { useState, useRef } from 'react';
 import { 
   Calendar, User, Mail, Phone, Send, CheckCircle2, 
   Loader2, FileText, MessageSquare, CalendarCheck, 
-  Zap, Download, Check, CreditCard, Upload, Image as ImageIcon, MapPin, Instagram, Plus, Minus
+  Zap, Download, Check, CreditCard, Upload, Image as ImageIcon, MapPin, Instagram, Plus, Minus, School, AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { generateInvoicePDF } from '@/services/pdfGenerator';
@@ -32,7 +31,8 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
-    clientName: '', // Digunakan sebagai penanggung jawab utama
+    clientName: '',
+    campus: '', // Khusus Rupamakna
     groomName: '',
     brideName: '',
     clientEmail: '',
@@ -41,6 +41,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     eventTime: '',
     venueAddress: '',
     locationLink: '',
+    instagramClient: '', // Khusus Rupamakna
     instagramGroom: '',
     instagramBride: '',
     selectedPackageId: vendor.packages[0].id,
@@ -48,9 +49,9 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
   });
 
   const isRMCapture = vendor.id === 'rm-capture';
+  const isRupamakna = vendor.id === 'rupamakna';
   const selectedPackage = vendor.packages.find(p => p.id === formData.selectedPackageId);
   
-  // Hitung Total
   const addOnsTotal = (vendor.addOns || [])
     .filter(addon => formData.selectedAddOns.includes(addon.id))
     .reduce((sum, addon) => sum + addon.price, 0);
@@ -77,6 +78,12 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
         ? prev.selectedAddOns.filter(item => item !== id)
         : [...prev.selectedAddOns, id]
     }));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setProofFile(e.target.files[0]);
+    }
   };
 
   const handleSubmitFinal = async () => {
@@ -141,7 +148,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-bold text-gray-900">Booking Berhasil!</h3>
-            <p className="text-gray-600 px-6">Data pernikahan Anda telah tersimpan. Kami akan segera menghubungi Anda via WhatsApp.</p>
+            <p className="text-gray-600 px-6">Data pesanan Anda telah tersimpan. Kami akan segera menghubungi Anda via WhatsApp.</p>
           </div>
           <Button variant="outline" onClick={() => setStep(0)} className="h-12 w-full max-w-xs">
             Buat Pesanan Baru
@@ -158,7 +165,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
           <CardTitle className="text-xl font-bold flex items-center gap-2">
             <CreditCard className="h-5 w-5" /> Pembayaran DP (30%)
           </CardTitle>
-          <CardDescription>Transfer DP untuk mengamankan jadwal pernikahan Anda.</CardDescription>
+          <CardDescription>Transfer DP untuk mengamankan jadwal Anda.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-200">
@@ -220,13 +227,13 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     <Card className={cn("w-full max-w-2xl mx-auto shadow-xl border-t-4", colorClasses[vendor.color].split(' ')[0])}>
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-bold">Form Booking {vendor.name}</CardTitle>
-        <CardDescription>Lengkapi detail hari bahagia Anda di bawah ini.</CardDescription>
+        <CardDescription>Lengkapi detail sesi foto Anda di bawah ini.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleNextToPayment} className="space-y-8">
-          {/* Section 1: Package & Add-Ons */}
+          {/* Section 1: Package */}
           <div className="space-y-4">
-            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">1. Pilih Paket & Add-On</Label>
+            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">1. Pilih Paket Photo Session</Label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {vendor.packages.map((pkg) => (
                 <div 
@@ -242,44 +249,18 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
                   <div className="flex justify-between items-start mb-1">
                     <span className="font-bold text-gray-900 leading-tight">{pkg.name}</span>
                     <span className={cn("font-black text-sm", `text-${vendor.color}-600`)}>
-                      {pkg.price / 1000000}jt
+                      Rp {pkg.price.toLocaleString('id-ID')}
                     </span>
                   </div>
                   <p className="text-[10px] text-gray-500 line-clamp-1">{pkg.features[0]}...</p>
                 </div>
               ))}
             </div>
-
-            {isRMCapture && vendor.addOns && (
-              <div className="pt-2">
-                <Label className="text-xs font-bold text-gray-600 mb-2 block">Add-On Tambahan (Opsional)</Label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {vendor.addOns.map((addon) => (
-                    <div 
-                      key={addon.id}
-                      onClick={() => toggleAddOn(addon.id)}
-                      className={cn(
-                        "flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all",
-                        formData.selectedAddOns.includes(addon.id) ? "bg-indigo-50 border-indigo-200" : "bg-white border-gray-100"
-                      )}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className={cn("h-4 w-4 rounded border flex items-center justify-center", formData.selectedAddOns.includes(addon.id) ? "bg-indigo-600 border-indigo-600" : "border-gray-300")}>
-                          {formData.selectedAddOns.includes(addon.id) && <Check className="h-3 w-3 text-white" />}
-                        </div>
-                        <span className="text-xs font-medium">{addon.name}</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-gray-400">+{(addon.price / 1000).toLocaleString()}k</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Section 2: Client Details */}
           <div className="space-y-4 pt-6 border-t">
-            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">2. Detail Mempelai</Label>
+            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">2. Detail Klien</Label>
             
             {isRMCapture ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -307,9 +288,25 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-2">
-                <Label>Nama Lengkap</Label>
-                <Input placeholder="Nama Lengkap Anda" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Nama Lengkap</Label>
+                  <Input placeholder="Nama Lengkap Anda" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Kampus</Label>
+                  <div className="relative">
+                    <School className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input className="pl-10" placeholder="Nama Kampus (Jika Wisuda)" value={formData.campus} onChange={e => setFormData({...formData, campus: e.target.value})} />
+                  </div>
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label>Username Instagram</Label>
+                  <div className="relative">
+                    <Instagram className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input className="pl-10" placeholder="@username" value={formData.instagramClient} onChange={e => setFormData({...formData, instagramClient: e.target.value})} />
+                  </div>
+                </div>
               </div>
             )}
 
@@ -333,27 +330,33 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
 
           {/* Section 3: Event Details */}
           <div className="space-y-4 pt-6 border-t">
-            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">3. Detail Acara</Label>
+            <Label className="text-sm font-black uppercase tracking-widest text-gray-400">3. Detail Photo Session</Label>
+            
+            {isRupamakna && (
+              <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-start gap-3 mb-4">
+                <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                <p className="text-xs font-bold text-amber-800 italic">
+                  *harap tanyakan admin WA terlebih dulu untuk ketersediaan slot!!!
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Tanggal Acara</Label>
+                <Label>Tanggal Photo Session</Label>
                 <Input type="date" required value={formData.eventDate} onChange={e => setFormData({...formData, eventDate: e.target.value})} />
               </div>
               <div className="space-y-2">
-                <Label>Waktu Acara (Mulai)</Label>
+                <Label>Jam Photo Session</Label>
                 <Input type="time" required value={formData.eventTime} onChange={e => setFormData({...formData, eventTime: e.target.value})} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Lokasi Acara / Nama Venue</Label>
+              <Label>Lokasi Photo Session</Label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input className="pl-10" placeholder="Contoh: Gedung Graha Wisata, Ponorogo" required value={formData.venueAddress} onChange={e => setFormData({...formData, venueAddress: e.target.value})} />
+                <Input className="pl-10" placeholder="Contoh: Studio Rupamakna / Outdoor" required value={formData.venueAddress} onChange={e => setFormData({...formData, venueAddress: e.target.value})} />
               </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Link Share Location (Google Maps)</Label>
-              <Input placeholder="https://maps.app.goo.gl/..." value={formData.locationLink} onChange={e => setFormData({...formData, locationLink: e.target.value})} />
             </div>
           </div>
 

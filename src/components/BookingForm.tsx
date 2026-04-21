@@ -32,7 +32,6 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
   
   const [formData, setFormData] = useState({
     clientName: '',
-    campus: '', // Khusus Rupamakna
     groomName: '',
     brideName: '',
     clientEmail: '',
@@ -41,7 +40,7 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
     eventTime: '',
     venueAddress: '',
     locationLink: '',
-    instagramClient: '', // Khusus Rupamakna
+    instagramClient: '', 
     instagramGroom: '',
     instagramBride: '',
     selectedPackageId: vendor.packages[0].id,
@@ -289,16 +288,9 @@ const BookingForm = ({ vendor }: BookingFormProps) => {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                   <Label>Nama Lengkap</Label>
                   <Input placeholder="Nama Lengkap Anda" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                  <Label>Kampus</Label>
-                  <div className="relative">
-                    <School className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input className="pl-10" placeholder="Nama Kampus (Jika Wisuda)" value={formData.campus} onChange={e => setFormData({...formData, campus: e.target.value})} />
-                  </div>
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label>Username Instagram</Label>

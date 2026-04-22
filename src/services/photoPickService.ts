@@ -2,6 +2,16 @@ import { supabase } from '@/lib/supabase';
 import { PhotoItem, Gallery } from '@/types/photoPick';
 
 export const photoPickService = {
+  async getGalleries() {
+    const { data, error } = await supabase
+      .from('galleries')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) throw error;
+    return data;
+  },
+
   async getGallery(galleryId: string) {
     const { data: gallery, error: gError } = await supabase
       .from('galleries')
@@ -20,6 +30,20 @@ export const photoPickService = {
     if (pError) throw pError;
 
     return { ...gallery, photos } as Gallery;
+  },
+
+  async createGallery(galleryData: { client_name: string, event_name: string, max_selection: number }) {
+    const { data, error } = await supabase
+      .from('galleries')
+      .insert([{
+        ...galleryData,
+        status: 'pending',
+      }])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
   },
 
   async syncDrivePhotos(galleryId: string, drivePhotos: any[]) {

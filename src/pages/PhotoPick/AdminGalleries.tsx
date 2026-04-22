@@ -1,17 +1,64 @@
-import React from 'react';
-import { Plus, Image as ImageIcon, Users, Clock, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, Image as ImageIcon, Users, Clock, ChevronRight, Loader2, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from '@/components/ui/dialog';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
+import { photoPickService } from '@/services/photoPickService';
+import { showSuccess, showError } from '@/utils/toast';
 
 const AdminGalleries = () => {
-  const galleries = [
-    { id: 'GAL-001', client: 'Arya & Siti', event: 'Wedding', date: '2024-05-12', status: 'pending', photos: 120, selected: 0 },
-    { id: 'GAL-002', client: 'Budi & Ani', event: 'Engagement', date: '2024-05-15', status: 'editing', photos: 85, selected: 30 },
-    { id: 'GAL-003', client: 'Studio Session', event: 'Portrait', date: '2024-05-18', status: 'finished', photos: 45, selected: 15 },
-  ];
+  const [galleries, setGalleries] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newGallery, setNewGallery] = useState({
+    client_name: '',
+    event_name: '',
+    max_selection: 30
+  });
+
+  useEffect(() => {
+    loadGalleries();
+  }, []);
+
+  const loadGalleries = async () => {
+    try {
+      const data = await photoPickService.getGalleries();
+      setGalleries(data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreate = async () => {
+    if (!newGallery.client_name || !newGallery.event_name) {
+      showError('Harap isi semua bidang.');
+      return;
+    }
+
+    try {
+      await photoPickService.createGallery(newGallery);
+      showSuccess('Galeri berhasil dibuat!');
+      setIsCreateOpen(false);
+      setNewGallery({ client_name: '', event_name: '', max_selection: 30 });
+      loadGalleries();
+    } catch (err) {
+      showError('Gagal membuat galeri.');
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -22,66 +69,112 @@ const AdminGalleries = () => {
     }
   };
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'pending': return 'Menunggu Pilihan';
-      case 'editing': return 'Sedang Diedit';
-      case 'finished': return 'Selesai';
-      default: return status;
-    }
-  };
-
   return (
     <DashboardLayout>
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Photo Pick</h1>
             <p className="text-gray-500">Kelola galeri klien dan pantau proses pemilihan foto.</p>
           </div>
-          <Button className="bg-stone-900 hover:bg-stone-800 text-white rounded-none px-6">
-            <Plus className="mr-2 h-4 w-4" />
-            Galeri Baru
-          </Button>
+          
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-stone-900 hover:bg-stone-800 text-white rounded-none px-6">
+                <Plus className="mr-2 h-4 w-4" />
+                Galeri Baru
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Buat Galeri Baru</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="client">Nama Klien</Label>
+                  <Input 
+                    id="client" 
+                    placeholder="Contoh: Arya & Siti" 
+                    value={newGallery.client_name}
+                    onChange={(e) => setNewGallery({...newGallery, client_name: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="event">Nama Event</Label>
+                  <Input 
+                    id="event" 
+                    placeholder="Contoh: Wedding Day" 
+                    value={newGallery.event_name}
+                    onChange={(e) => setNewGallery({...newGallery, event_name: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="max">Maksimal Foto Dipilih</Label>
+                  <Input 
+                    id="max" 
+                    type="number" 
+                    value={newGallery.max_selection}
+                    onChange={(e) => setNewGallery({...newGallery, max_selection: parseInt(e.target.value)})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Batal</Button>
+                <Button onClick={handleCreate} className="bg-stone-900">Simpan Galeri</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="relative w-full md:w-96">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+          <Input placeholder="Cari galeri..." className="pl-10" />
         </div>
 
         <div className="grid grid-cols-1 gap-4">
-          {galleries.map((gallery) => (
-            <Link key={gallery.id} to={`/dashboard/galleries/${gallery.id}`}>
-              <Card className="hover:shadow-md transition-all border-none shadow-sm group">
-                <CardContent className="p-6">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 bg-stone-100 rounded-sm flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors">
-                        <ImageIcon className="h-6 w-6" />
+          {loading ? (
+            <div className="py-20 flex justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-stone-400" />
+            </div>
+          ) : galleries.length === 0 ? (
+            <Card className="border-dashed border-2 py-20 text-center text-gray-400">
+              <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-20" />
+              <p>Belum ada galeri yang dibuat.</p>
+            </Card>
+          ) : (
+            galleries.map((gallery) => (
+              <Link key={gallery.id} to={`/dashboard/galleries/${gallery.id}`}>
+                <Card className="hover:shadow-md transition-all border-none shadow-sm group">
+                  <CardContent className="p-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 bg-stone-100 rounded-sm flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors">
+                          <ImageIcon className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-lg text-gray-900">{gallery.client_name}</h3>
+                          <p className="text-sm text-gray-500">{gallery.event_name} • {new Date(gallery.created_at).toLocaleDateString('id-ID')}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-bold text-lg text-gray-900">{gallery.client}</h3>
-                        <p className="text-sm text-gray-500">{gallery.event} • {gallery.date}</p>
-                      </div>
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-8">
-                      <div className="text-center">
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Foto</p>
-                        <p className="font-medium">{gallery.photos}</p>
+                      <div className="flex flex-wrap items-center gap-8">
+                        <div className="text-center">
+                          <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Limit</p>
+                          <p className="font-medium">{gallery.max_selection}</p>
+                        </div>
+                        <div>
+                          <Badge variant="outline" className={getStatusColor(gallery.status)}>
+                            {gallery.status === 'pending' ? 'Menunggu' : gallery.status === 'editing' ? 'Editing' : 'Selesai'}
+                          </Badge>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-gray-900 transition-colors" />
                       </div>
-                      <div className="text-center">
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Terpilih</p>
-                        <p className="font-medium">{gallery.selected}</p>
-                      </div>
-                      <div>
-                        <Badge variant="outline" className={getStatusColor(gallery.status)}>
-                          {getStatusLabel(gallery.status)}
-                        </Badge>
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-gray-900 transition-colors" />
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                  </CardContent>
+                </Card>
+              </Link>
+            ))
+          )}
         </div>
       </div>
     </DashboardLayout>

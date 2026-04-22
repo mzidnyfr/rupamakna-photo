@@ -14,18 +14,18 @@ import p12 from '@/assets/portfolio/p12.jpg';
 
 const PortfolioGrid = () => {
   const photos = [
-    { src: p1, alt: 'Wedding Photography Ponorogo - Rupamakna', span: 'col-span-1 row-span-2' },
-    { src: p2, alt: 'Cinematic Wedding Video - RM Capture', span: 'col-span-1 row-span-1' },
-    { src: p3, alt: 'Graduation Photo Session - Rupamakna', span: 'col-span-1 row-span-1' },
-    { src: p4, alt: 'Professional Wedding Story - Ponorogo', span: 'col-span-2 row-span-2' },
-    { src: p5, alt: 'Couple Session Photography', span: 'col-span-1 row-span-1' },
-    { src: p6, alt: 'Bestie Graduation Photo', span: 'col-span-1 row-span-1' },
-    { src: p7, alt: 'Wedding Documentation Service', span: 'col-span-1 row-span-2' },
-    { src: p8, alt: 'Portrait Photography Studio', span: 'col-span-1 row-span-1' },
-    { src: p9, alt: 'Event Photography Ponorogo', span: 'col-span-1 row-span-1' },
-    { src: p10, alt: 'Creative Studio Session', span: 'col-span-1 row-span-1' },
-    { src: p11, alt: 'Engagement Photo Session', span: 'col-span-1 row-span-1' },
-    { src: p12, alt: 'Family Portrait Photography', span: 'col-span-1 row-span-1' },
+    { src: p1, alt: 'Wedding Story 1', span: 'col-span-1 row-span-2' },
+    { src: p2, alt: 'Wedding Story 2', span: 'col-span-1 row-span-1' },
+    { src: p3, alt: 'Wedding Story 3', span: 'col-span-1 row-span-1' },
+    { src: p4, alt: 'Wedding Story 4', span: 'col-span-2 row-span-2' },
+    { src: p5, alt: 'Wedding Story 5', span: 'col-span-1 row-span-1' },
+    { src: p6, alt: 'Wedding Story 6', span: 'col-span-1 row-span-1' },
+    { src: p7, alt: 'Wedding Story 7', span: 'col-span-1 row-span-2' },
+    { src: p8, alt: 'Wedding Story 8', span: 'col-span-1 row-span-1' },
+    { src: p9, alt: 'Wedding Story 9', span: 'col-span-1 row-span-1' },
+    { src: p10, alt: 'Wedding Story 10', span: 'col-span-1 row-span-1' },
+    { src: p11, alt: 'Wedding Story 11', span: 'col-span-1 row-span-1' },
+    { src: p12, alt: 'Wedding Story 12', span: 'col-span-1 row-span-1' },
   ];
 
   return (
@@ -38,7 +38,6 @@ const PortfolioGrid = () => {
           <img 
             src={photo.src} 
             alt={photo.alt} 
-            loading="lazy"
             className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">

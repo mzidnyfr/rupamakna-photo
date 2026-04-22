@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { VENDORS } from '@/data/vendors';
 import PortfolioGrid from '@/components/PortfolioGrid';
+import SEO from '@/components/SEO';
 import logoRm from '@/assets/logo_rm_capture.png';
 import philosophyBg from '@/assets/philosophy_bg.png';
-import p13 from '@/assets/portfolio/p13.jpg';
-import p14 from '@/assets/portfolio/p14.jpg';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const Index = () => {
@@ -16,12 +15,6 @@ const Index = () => {
     'rm-capture': Camera,
     'rupamakna': GraduationCap,
   };
-
-  const steps = [
-    { title: 'Pilih Layanan', desc: 'Pilih paket foto yang sesuai dengan kebutuhan momen Anda.', icon: ImageIcon },
-    { title: 'Isi Data & Bayar DP', desc: 'Lengkapi detail acara dan amankan jadwal dengan transfer DP 30%.', icon: CreditCard },
-    { title: 'Otomasi Berjalan', desc: 'Sistem akan otomatis mencatat di kalender, membuat invoice, dan mengirim WA.', icon: Zap },
-  ];
 
   const testimonials = [
     { name: 'Sarah Jenkins', role: 'Wedding Client', text: 'Proses bookingnya sangat mudah dan profesional. Hasil fotonya benar-benar menangkap emosi kami hari itu.' },
@@ -31,6 +24,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-white selection:bg-stone-900 selection:text-white">
+      <SEO />
+      
       {/* Navigation */}
       <nav className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -61,7 +56,7 @@ const Index = () => {
             <span className="text-stone-300 italic font-light">A STORY.</span>
           </h1>
           <p className="text-xl text-stone-500 max-w-2xl mx-auto mb-14 font-light leading-relaxed">
-            Timelessly Captured. Sistem reservasi mandiri untuk layanan fotografi dan videografi profesional Rupamakna Creative.
+            Timelessly Captured. Sistem reservasi mandiri untuk layanan fotografi dan videografi profesional Rupamakna Creative di Ponorogo.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
@@ -82,7 +77,7 @@ const Index = () => {
       {/* Philosophy Section */}
       <section className="py-32 bg-stone-900 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-20">
-          <img src={philosophyBg} alt="Philosophy Background" className="w-full h-full object-cover grayscale" />
+          <img src={philosophyBg} alt="Philosophy Background" className="w-full h-full object-cover grayscale" loading="lazy" />
         </div>
         <div className="max-w-4xl mx-auto px-6 relative z-10">
           <Quote className="h-12 w-12 text-stone-500 mb-10 opacity-50" />
@@ -110,11 +105,6 @@ const Index = () => {
             <div>
               <p className="text-[10px] font-black text-stone-400 uppercase tracking-[0.4em] mb-4">Selected Works</p>
               <h2 className="text-5xl font-black text-stone-900 tracking-tighter uppercase">Portfolio</h2>
-            </div>
-            <div className="flex gap-4">
-              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest">Wedding</Button>
-              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Graduation</Button>
-              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Studio</Button>
             </div>
           </div>
           <PortfolioGrid />
@@ -220,7 +210,7 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20">
             <div className="space-y-8">
-              <img src={logoRm} alt="RM Capture Logo" className="h-16 w-auto" />
+              <img src={logoRm} alt="RM Capture Logo" className="h-16 w-auto" loading="lazy" />
               <p className="text-stone-400 font-light leading-relaxed text-sm">
                 Jl. Indragiri, RT 01 / RW 01, Dukuh Masaran, Desa Nambak, Kec. Bungkal, Kab. Ponorogo, Jawa Timur.
               </p>

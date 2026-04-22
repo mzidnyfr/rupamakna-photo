@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText, Star, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { VENDORS } from '@/data/vendors';
 import PortfolioGrid from '@/components/PortfolioGrid';
 import logoRm from '@/assets/logo_rm_capture.png';
@@ -120,7 +121,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials Section (New) */}
+      {/* Testimonials Section */}
       <section className="py-32 bg-stone-50 border-y">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-20">
@@ -184,7 +185,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* FAQ Section (New) */}
+      {/* FAQ Section */}
       <section className="py-32 bg-stone-50 border-t">
         <div className="max-w-3xl mx-auto px-4">
           <div className="text-center mb-16">

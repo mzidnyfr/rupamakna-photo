@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Search, Filter, MoreVertical, Download, Mail, Phone, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { 
+  Search, Filter, MoreVertical, Download, Mail, Phone, 
+  CheckCircle2, XCircle, Clock, Eye, ExternalLink, User, Calendar, MapPin, CreditCard
+} from 'lucide-react';
+<dyad-write path="src/pages/Bookings.tsx" description="Menambahkan modal detail pesanan untuk meninjau informasi klien dan bukti transfer secara lengkap.">
+import React, { useState } from 'react';
+import { 
+  Search, Filter, MoreVertical, Download, Mail, Phone, 
+  CheckCircle2, XCircle, Clock, Eye, ExternalLink, User, Calendar, MapPin, CreditCard
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,6 +18,13 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import DashboardLayout from '@/components/DashboardLayout';
 import { cn } from '@/lib/utils';
@@ -16,11 +32,36 @@ import { showSuccess } from '@/utils/toast';
 
 const BookingsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [bookings, setBookings] = useState([
-    { id: '1', client: 'Sarah Jenkins', email: 'sarah@example.com', phone: '+1234567890', date: '2024-05-20', type: 'Wedding', status: 'Confirmed', amount: 1200000 },
-    { id: '2', client: 'Michael Chen', email: 'michael@example.com', phone: '+1234567891', date: '2024-05-22', type: 'Portrait', status: 'Pending', amount: 450000 },
-    { id: '3', client: 'Emma Wilson', email: 'emma@example.com', phone: '+1234567892', date: '2024-05-25', type: 'Corporate', status: 'Confirmed', amount: 800000 },
-    { id: '4', client: 'David Miller', email: 'david@example.com', phone: '+1234567893', date: '2024-06-02', type: 'Event', status: 'Cancelled', amount: 600000 },
+    { 
+      id: '1', 
+      client: 'Sarah Jenkins', 
+      email: 'sarah@example.com', 
+      phone: '08123456789', 
+      date: '2024-05-20', 
+      time: '10:00',
+      type: 'Wedding', 
+      package: 'Ruby Package',
+      status: 'Confirmed', 
+      amount: 2850000,
+      location: 'Gedung Apollo, Ponorogo',
+      proofUrl: 'https://placeholder.svg'
+    },
+    { 
+      id: '2', 
+      client: 'Michael Chen', 
+      email: 'michael@example.com', 
+      phone: '085235111741', 
+      date: '2024-05-22', 
+      time: '15:30',
+      type: 'Portrait', 
+      package: 'Makna Personal',
+      status: 'Pending', 
+      amount: 400000,
+      location: 'Studio Rupamakna',
+      proofUrl: 'https://placeholder.svg'
+    },
   ]);
 
   const updateStatus = (id: string, newStatus: string) => {
@@ -41,7 +82,7 @@ const BookingsPage = () => {
             <h1 className="text-3xl font-bold">Bookings</h1>
             <p className="text-gray-500">Kelola semua reservasi dan status pembayaran klien.</p>
           </div>
-          <Button className="bg-stone-900">Export CSV</Button>
+          <Button className="bg-stone-900 rounded-none">Export CSV</Button>
         </div>
 
         <Card className="border-none shadow-sm">
@@ -55,12 +96,6 @@ const BookingsPage = () => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm">
-                  <Filter className="mr-2 h-4 w-4" />
-                  Filter
-                </Button>
               </div>
             </div>
           </CardHeader>
@@ -103,44 +138,115 @@ const BookingsPage = () => {
                         </Badge>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Confirmed')}>
-                              <CheckCircle2 className="mr-2 h-4 w-4 text-green-600" /> Konfirmasi
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Pending')}>
-                              <Clock className="mr-2 h-4 w-4 text-amber-600" /> Set Pending
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Cancelled')} className="text-red-600">
-                              <XCircle className="mr-2 h-4 w-4" /> Batalkan
-                            </DropdownMenuItem>
-                            <div className="h-px bg-gray-100 my-1" />
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" /> Unduh Invoice
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Phone className="mr-2 h-4 w-4" /> WhatsApp Klien
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="icon" onClick={() => setSelectedBooking(booking)}>
+                            <Eye className="h-4 w-4 text-stone-500" />
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Confirmed')}>
+                                <CheckCircle2 className="mr-2 h-4 w-4 text-green-600" /> Konfirmasi
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Pending')}>
+                                <Clock className="mr-2 h-4 w-4 text-amber-600" /> Set Pending
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateStatus(booking.id, 'Cancelled')} className="text-red-600">
+                                <XCircle className="mr-2 h-4 w-4" /> Batalkan
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {filteredBookings.length === 0 && (
-                <div className="py-10 text-center text-gray-400">
-                  Tidak ada pesanan yang ditemukan.
-                </div>
-              )}
             </div>
           </CardContent>
         </Card>
+
+        {/* Booking Detail Dialog */}
+        <Dialog open={!!selectedBooking} onOpenChange={() => setSelectedBooking(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold">Detail Pesanan</DialogTitle>
+              <DialogDescription>Informasi lengkap mengenai reservasi klien.</DialogDescription>
+            </DialogHeader>
+            
+            {selectedBooking && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
+                <div className="space-y-6">
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-black uppercase tracking-widest text-stone-400">Informasi Klien</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3 text-sm">
+                        <User className="h-4 w-4 text-stone-400" />
+                        <span className="font-medium">{selectedBooking.client}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm">
+                        <Mail className="h-4 w-4 text-stone-400" />
+                        <span>{selectedBooking.email}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm">
+                        <Phone className="h-4 w-4 text-stone-400" />
+                        <span>{selectedBooking.phone}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-black uppercase tracking-widest text-stone-400">Detail Event</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3 text-sm">
+                        <Calendar className="h-4 w-4 text-stone-400" />
+                        <span>{selectedBooking.date} pukul {selectedBooking.time}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm">
+                        <MapPin className="h-4 w-4 text-stone-400" />
+                        <span>{selectedBooking.location}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm">
+                        <Badge variant="outline" className="bg-stone-100">{selectedBooking.package}</Badge>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-black uppercase tracking-widest text-stone-400">Bukti Transfer DP</h4>
+                    <div className="aspect-[4/3] bg-stone-100 rounded-lg border-2 border-dashed border-stone-200 flex items-center justify-center overflow-hidden group relative">
+                      <img src={selectedBooking.proofUrl} alt="Bukti Transfer" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Button variant="secondary" size="sm" className="rounded-none">
+                          <ExternalLink className="mr-2 h-4 w-4" /> Lihat Full
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-xs text-stone-500">Total Biaya</span>
+                      <span className="font-bold">Rp {selectedBooking.amount.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-stone-500">Status</span>
+                      <Badge className={selectedBooking.status === 'Confirmed' ? 'bg-green-500' : 'bg-amber-500'}>
+                        {selectedBooking.status}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
   );

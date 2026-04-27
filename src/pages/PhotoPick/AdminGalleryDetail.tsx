@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, 
-  CheckCircle2, FileUp, Download, MessageSquare, Cloud, Info
+  CheckCircle2, FileUp, Download, MessageSquare, Cloud, Info, Share2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,6 @@ const AdminGalleryDetail = () => {
       const data = await photoPickService.getGallery(id!);
       setGalleryInfo(data);
       
-      // Optimasi URL untuk tampilan admin
       const optimizedPhotos = data.photos.map((p: any) => {
         const isDrive = p.url.includes('googleusercontent.com') || p.url.includes('drive.google.com');
         const thumb = isDrive ? p.url.replace(/=s\d+.*$/, '=s300-rw') : p.url;
@@ -71,6 +70,12 @@ const AdminGalleryDetail = () => {
     } finally {
       setSyncing(false);
     }
+  };
+
+  const handleShareWhatsApp = () => {
+    const galleryUrl = `${window.location.origin}/gallery/${id}`;
+    const message = `Halo ${galleryInfo?.client_name}, berikut adalah link galeri foto Anda: ${galleryUrl}. Silakan pilih foto terbaik Anda untuk diproses ke tahap editing. Terima kasih!`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,6 +133,10 @@ const AdminGalleryDetail = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={handleShareWhatsApp}>
+              <MessageSquare className="mr-2 h-4 w-4 text-green-600" />
+              Kirim WA
+            </Button>
             <Button onClick={exportSelectionJSON} disabled={photos.filter(p => p.is_selected).length === 0}>
               <Download className="mr-2 h-4 w-4" />
               Ekspor JSON

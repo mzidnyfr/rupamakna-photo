@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import BookingForm from '@/components/BookingForm';
 import { ArrowLeft, Zap } from 'lucide-react';
 import { Link, useParams, Navigate } from 'react-router-dom';
@@ -15,6 +16,11 @@ const Book = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4">
+      <Helmet>
+        <title>Booking {vendor.name} | Rupamakna Creative</title>
+        <meta name="description" content={`Reservasi layanan ${vendor.category} di ${vendor.name}. Proses cepat, otomatis, dan terpercaya.`} />
+      </Helmet>
+
       <div className="max-w-lg mx-auto mb-8 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">
           <ArrowLeft className="mr-2 h-4 w-4" />

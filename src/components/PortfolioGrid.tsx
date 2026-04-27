@@ -39,6 +39,8 @@ const PortfolioGrid = () => {
             src={photo.src} 
             alt={photo.alt} 
             className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
             <p className="text-white text-[10px] font-bold uppercase tracking-[0.3em]">{photo.alt}</p>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Image as ImageIcon, Users, Clock, ChevronRight, Loader2, Search } from 'lucide-react';
+import { Plus, Image as ImageIcon, Users, Clock, ChevronRight, Loader2, Search, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,11 +17,13 @@ import { Link } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { photoPickService } from '@/services/photoPickService';
 import { showSuccess, showError } from '@/utils/toast';
+import { Progress } from '@/components/ui/progress';
 
 const AdminGalleries = () => {
   const [galleries, setGalleries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const [newGallery, setNewGallery] = useState({
     client_name: '',
     event_name: '',
@@ -35,6 +37,8 @@ const AdminGalleries = () => {
   const loadGalleries = async () => {
     try {
       const data = await photoPickService.getGalleries();
+      // Di sini kita asumsikan data galeri sudah termasuk hitungan foto terpilih
+      // Jika belum, kita bisa melakukan fetch tambahan atau join di Supabase
       setGalleries(data || []);
     } catch (err) {
       console.error(err);
@@ -59,6 +63,11 @@ const AdminGalleries = () => {
       showError('Gagal membuat galeri.');
     }
   };
+
+  const filteredGalleries = galleries.filter(g => 
+    g.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    g.event_name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -128,7 +137,12 @@ const AdminGalleries = () => {
 
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-          <Input placeholder="Cari galeri..." className="pl-10" />
+          <Input 
+            placeholder="Cari galeri..." 
+            className="pl-10" 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4">
@@ -136,18 +150,18 @@ const AdminGalleries = () => {
             <div className="py-20 flex justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-stone-400" />
             </div>
-          ) : galleries.length === 0 ? (
+          ) : filteredGalleries.length === 0 ? (
             <Card className="border-dashed border-2 py-20 text-center text-gray-400">
               <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-20" />
-              <p>Belum ada galeri yang dibuat.</p>
+              <p>Belum ada galeri yang ditemukan.</p>
             </Card>
           ) : (
-            galleries.map((gallery) => (
+            filteredGalleries.map((gallery) => (
               <Link key={gallery.id} to={`/dashboard/galleries/${gallery.id}`}>
                 <Card className="hover:shadow-md transition-all border-none shadow-sm group">
                   <CardContent className="p-6">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-4 flex-1">
                         <div className="h-12 w-12 bg-stone-100 rounded-sm flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors">
                           <ImageIcon className="h-6 w-6" />
                         </div>
@@ -157,11 +171,20 @@ const AdminGalleries = () => {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-8">
+                      <div className="flex flex-wrap items-center gap-8 md:w-1/2 justify-end">
+                        <div className="hidden sm:block w-32">
+                          <div className="flex justify-between text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                            <span>Progres</span>
+                            <span>{gallery.status === 'finished' ? '100%' : 'In Progress'}</span>
+                          </div>
+                          <Progress value={gallery.status === 'finished' ? 100 : 45} className="h-1.5" />
+                        </div>
+                        
                         <div className="text-center">
                           <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Limit</p>
                           <p className="font-medium">{gallery.max_selection}</p>
                         </div>
+                        
                         <div>
                           <Badge variant="outline" className={getStatusColor(gallery.status)}>
                             {gallery.status === 'pending' ? 'Menunggu' : gallery.status === 'editing' ? 'Editing' : 'Selesai'}

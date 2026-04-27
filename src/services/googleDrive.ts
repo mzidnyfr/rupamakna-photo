@@ -15,9 +15,7 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
       `https://www.googleapis.com/drive/v3/files`,
       {
         params: {
-          // Mencari file gambar, tidak di sampah, dan berada di folder tersebut
           q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
-          // Kita minta thumbnailLink karena ini link yang dioptimasi Google untuk web
           fields: 'files(id, name, thumbnailLink)',
           key: GOOGLE_API_KEY,
         },
@@ -27,17 +25,20 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
     if (!response.data.files) return [];
 
     return response.data.files.map((file: any) => {
-      /**
-       * thumbnailLink biasanya berakhiran =s220 (ukuran kecil).
-       * Kita ganti menjadi =s1000 agar gambar tajam untuk pratinjau.
-       */
+      // Thumbnail untuk Grid (Ukuran 400px - Ringan)
+      const thumbnailUrl = file.thumbnailLink 
+        ? file.thumbnailLink.replace(/=s\d+$/, '=s400') 
+        : `https://lh3.googleusercontent.com/d/${file.id}=s400`;
+
+      // High Res untuk Lightbox (Ukuran 1600px - Tajam)
       const highResUrl = file.thumbnailLink 
-        ? file.thumbnailLink.replace(/=s\d+$/, '=s1000') 
-        : `https://lh3.googleusercontent.com/d/${file.id}`;
+        ? file.thumbnailLink.replace(/=s\d+$/, '=s1600') 
+        : `https://lh3.googleusercontent.com/d/${file.id}=s1600`;
 
       return {
         filename: file.name,
-        url: highResUrl,
+        url: highResUrl, // Tetap simpan original untuk DB
+        thumbnailUrl: thumbnailUrl,
         driveId: file.id
       };
     });

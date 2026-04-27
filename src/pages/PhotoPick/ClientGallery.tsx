@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Info, Loader2, Check, Image as ImageIcon } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ArrowLeft, Info, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PhotoCard from '@/components/PhotoPick/PhotoCard';
 import PhotoLightbox from '@/components/PhotoPick/PhotoLightbox';
@@ -23,14 +23,22 @@ const ClientGallery = () => {
     try {
       const data = await photoPickService.getGallery(id!);
       setGallery(data);
-      // Map database fields to component props
-      setPhotos(data.photos.map((p: any) => ({
-        id: p.id,
-        filename: p.filename,
-        url: p.url,
-        isSelected: p.is_selected,
-        note: p.client_note || ''
-      })));
+      
+      setPhotos(data.photos.map((p: any) => {
+        // Jika URL berasal dari Google Drive, buat versi thumbnail on-the-fly untuk grid
+        const isDrive = p.url.includes('googleusercontent.com') || p.url.includes('drive.google.com');
+        const thumbnailUrl = isDrive ? p.url.replace(/=s\d+$/, '=s400') : p.url;
+        const highResUrl = isDrive ? p.url.replace(/=s\d+$/, '=s1600') : p.url;
+
+        return {
+          id: p.id,
+          filename: p.filename,
+          url: highResUrl,
+          thumbnailUrl: thumbnailUrl,
+          isSelected: p.is_selected,
+          note: p.client_note || ''
+        };
+      }));
     } catch (err) {
       showError('Gagal memuat galeri.');
     } finally {
@@ -41,22 +49,28 @@ const ClientGallery = () => {
   const maxSelection = gallery?.max_selection || 30;
   const selectedCount = photos.filter(p => p.isSelected).length;
 
-  const toggleSelect = (photoId: string) => {
-    const photo = photos.find(p => p.id === photoId);
-    if (!photo?.isSelected && selectedCount >= maxSelection) {
-      showError(`Maksimal pemilihan adalah ${maxSelection} foto.`);
-      return;
-    }
-    setPhotos(prev => prev.map(p => 
-      p.id === photoId ? { ...p, isSelected: !p.isSelected } : p
-    ));
-  };
+  // Gunakan useCallback agar fungsi tidak dibuat ulang setiap render
+  const toggleSelect = useCallback((photoId: string) => {
+    setPhotos(prev => {
+      const photo = prev.find(p => p.id === photoId);
+      const currentSelected = prev.filter(p => p.isSelected).length;
+      
+      if (!photo?.isSelected && currentSelected >= maxSelection) {
+        showError(`Maksimal pemilihan adalah ${maxSelection} foto.`);
+        return prev;
+      }
 
-  const handleNoteChange = (photoId: string, note: string) => {
+      return prev.map(p => 
+        p.id === photoId ? { ...p, isSelected: !p.isSelected } : p
+      );
+    });
+  }, [maxSelection]);
+
+  const handleNoteChange = useCallback((photoId: string, note: string) => {
     setPhotos(prev => prev.map(p => 
       p.id === photoId ? { ...p, note } : p
     ));
-  };
+  }, []);
 
   const handleFinish = async () => {
     setSaving(true);
@@ -68,7 +82,7 @@ const ClientGallery = () => {
       }));
       await photoPickService.saveSelections(id!, selections);
       showSuccess('Pilihan Anda telah disimpan. Terima kasih!');
-      loadGallery(); // Refresh status
+      loadGallery();
     } catch (err) {
       showError('Gagal menyimpan pilihan.');
     } finally {
@@ -87,7 +101,7 @@ const ClientGallery = () => {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-stone-200 font-light selection:bg-stone-100 selection:text-stone-900">
       <header className="sticky top-0 z-50 bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-stone-900/50 px-6 py-5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-7xl auto flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link to="/gallery/login" className="text-stone-600 hover:text-stone-200 transition-colors">
               <ArrowLeft className="h-5 w-5" />

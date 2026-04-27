@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { Check, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -9,12 +11,18 @@ interface PhotoCardProps {
   disabled: boolean;
 }
 
-const PhotoCard = ({ photo, onSelect, onNoteChange, disabled }: PhotoCardProps) => {
+// Menggunakan React.memo agar komponen tidak re-render jika props tidak berubah
+const PhotoCard = React.memo(({ photo, onSelect, onNoteChange, disabled }: PhotoCardProps) => {
+  // Gunakan thumbnailUrl jika tersedia, jika tidak gunakan url standar
+  const displayUrl = photo.thumbnailUrl || photo.url;
+
   return (
     <div className="group relative aspect-[2/3] overflow-hidden bg-[#1a1a1a] rounded-sm transition-all duration-500 hover:shadow-2xl">
       <img 
-        src={photo.url} 
+        src={displayUrl} 
         alt={photo.filename}
+        loading="lazy" // Browser hanya memuat saat akan terlihat
+        decoding="async"
         className={cn(
           "h-full w-full object-cover transition-transform duration-700 group-hover:scale-105",
           photo.isSelected ? "opacity-60 scale-95" : "opacity-100"
@@ -53,6 +61,8 @@ const PhotoCard = ({ photo, onSelect, onNoteChange, disabled }: PhotoCardProps) 
       </div>
     </div>
   );
-};
+});
+
+PhotoCard.displayName = 'PhotoCard';
 
 export default PhotoCard;

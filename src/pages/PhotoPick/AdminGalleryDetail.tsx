@@ -2,13 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Upload, RefreshCw, ImageOff, Loader2, 
-  CheckCircle2, FileUp, Copy, ExternalLink, Download, MessageSquare, Cloud, Info
+  CheckCircle2, FileUp, Download, MessageSquare, Cloud, Info
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { showSuccess, showError } from '@/utils/toast';
 import DashboardLayout from '@/components/DashboardLayout';
 import { photoPickService } from '@/services/photoPickService';
@@ -34,7 +33,15 @@ const AdminGalleryDetail = () => {
     try {
       const data = await photoPickService.getGallery(id!);
       setGalleryInfo(data);
-      setPhotos(data.photos || []);
+      
+      // Optimasi URL untuk tampilan admin
+      const optimizedPhotos = data.photos.map((p: any) => {
+        const isDrive = p.url.includes('googleusercontent.com') || p.url.includes('drive.google.com');
+        const thumb = isDrive ? p.url.replace(/=s\d+.*$/, '=s300-rw') : p.url;
+        return { ...p, displayUrl: thumb };
+      });
+      
+      setPhotos(optimizedPhotos);
     } catch (err) {
       console.error("Gagal memuat data:", err);
     } finally {
@@ -56,12 +63,11 @@ const AdminGalleryDetail = () => {
         return;
       }
 
-      // Simpan ke database via service
       await photoPickService.syncDrivePhotos(id!, drivePhotos);
-      showSuccess(`${drivePhotos.length} foto berhasil disinkronisasi dari Drive!`);
+      showSuccess(`${drivePhotos.length} foto berhasil disinkronisasi!`);
       loadData();
     } catch (err: any) {
-      showError(err.message || 'Gagal sinkronisasi dari Google Drive.');
+      showError(err.message || 'Gagal sinkronisasi.');
     } finally {
       setSyncing(false);
     }
@@ -77,7 +83,7 @@ const AdminGalleryDetail = () => {
       showSuccess(`${files.length} foto berhasil diunggah!`);
       loadData();
     } catch (err) {
-      showError('Gagal mengunggah. Pastikan koneksi internet stabil.');
+      showError('Gagal mengunggah.');
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -87,14 +93,13 @@ const AdminGalleryDetail = () => {
   const exportSelectionJSON = () => {
     const selectedPhotos = photos.filter(p => p.is_selected);
     if (selectedPhotos.length === 0) {
-      showError('Belum ada foto yang dipilih oleh klien.');
+      showError('Belum ada foto yang dipilih.');
       return;
     }
 
     const exportData = {
       gallery_id: id,
       client: galleryInfo?.client_name || 'Client',
-      export_date: new Date().toISOString(),
       selected_files: selectedPhotos.map(p => ({
         filename: p.filename,
         note: p.client_note || ''
@@ -105,9 +110,8 @@ const AdminGalleryDetail = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `selection_${id}_${galleryInfo?.client_name || 'client'}.json`;
+    link.download = `selection_${id}.json`;
     link.click();
-    showSuccess('File JSON berhasil diunduh.');
   };
 
   return (
@@ -120,14 +124,10 @@ const AdminGalleryDetail = () => {
             </Link>
             <div>
               <h1 className="text-3xl font-bold">{galleryInfo?.client_name || 'Detail Galeri'}</h1>
-              <p className="text-sm text-gray-500">{galleryInfo?.event_name || 'Event'} • ID: {id}</p>
+              <p className="text-sm text-gray-500">{galleryInfo?.event_name} • ID: {id}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent('Halo, ini link galeri Anda...')}`, '_blank')}>
-              <MessageSquare className="mr-2 h-4 w-4" />
-              Kirim ke WA
-            </Button>
             <Button onClick={exportSelectionJSON} disabled={photos.filter(p => p.is_selected).length === 0}>
               <Download className="mr-2 h-4 w-4" />
               Ekspor JSON
@@ -137,8 +137,7 @@ const AdminGalleryDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-6">
-            {/* Google Drive Sync Card */}
-            <Card className="border-none shadow-sm bg-blue-50/50 border-blue-100">
+            <Card className="border-none shadow-sm bg-blue-50/50">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2 text-blue-900">
                   <Cloud className="h-5 w-5" />
@@ -146,59 +145,34 @@ const AdminGalleryDetail = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs text-blue-700">Folder ID</Label>
-                  <Input 
-                    placeholder="Paste Folder ID di sini..." 
-                    className="bg-white border-blue-200 focus:ring-blue-500"
-                    value={driveFolderId}
-                    onChange={(e) => setDriveFolderId(e.target.value)}
-                  />
-                </div>
-                <Button 
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                  onClick={handleSyncDrive}
-                  disabled={syncing}
-                >
+                <Input 
+                  placeholder="Folder ID..." 
+                  value={driveFolderId}
+                  onChange={(e) => setDriveFolderId(e.target.value)}
+                />
+                <Button className="w-full bg-blue-600" onClick={handleSyncDrive} disabled={syncing}>
                   {syncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                  Sinkronisasi Foto
+                  Sinkronisasi
                 </Button>
-                <div className="flex items-start gap-2 text-[10px] text-blue-600 bg-blue-100/50 p-3 rounded-lg">
-                  <Info className="h-3 w-3 mt-0.5 shrink-0" />
-                  <p>Pastikan folder Google Drive diset ke "Anyone with the link can view" agar foto bisa tampil.</p>
-                </div>
               </CardContent>
             </Card>
 
             <Card className="border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Upload className="h-5 w-5 text-stone-900" />
+                  <Upload className="h-5 w-5" />
                   Upload Manual
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent>
                 <div 
                   onClick={() => !uploading && fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-gray-200 rounded-xl py-10 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                  className="border-2 border-dashed border-gray-200 rounded-xl py-10 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50"
                 >
                   <FileUp className="h-10 w-10 text-gray-300 mb-2" />
-                  <p className="text-sm font-medium text-gray-600">Klik untuk pilih file</p>
-                  <input 
-                    type="file" 
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    multiple 
-                    accept="image/*" 
-                    className="hidden" 
-                  />
+                  <p className="text-sm font-medium text-gray-600">Pilih file</p>
+                  <input type="file" ref={fileInputRef} onChange={handleFileChange} multiple accept="image/*" className="hidden" />
                 </div>
-                {uploading && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-stone-600 font-medium">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Sedang mengunggah...
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>
@@ -212,27 +186,15 @@ const AdminGalleryDetail = () => {
             </CardHeader>
             <CardContent>
               {loading ? (
-                <div className="py-20 flex justify-center">
-                  <Loader2 className="h-8 w-8 text-stone-900 animate-spin" />
-                </div>
-              ) : photos.length === 0 ? (
-                <div className="py-20 text-center border-2 border-dashed rounded-xl text-gray-400">
-                  <ImageOff className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                  <p>Belum ada foto.</p>
-                </div>
+                <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {photos.map((photo) => (
                     <div key={photo.id} className={cn(
-                      "group relative aspect-square rounded-lg overflow-hidden border transition-all",
-                      photo.is_selected ? "ring-2 ring-green-500 border-transparent" : "bg-gray-100"
+                      "group relative aspect-square rounded-lg overflow-hidden border bg-gray-100",
+                      photo.is_selected && "ring-2 ring-green-500"
                     )}>
-                      <img 
-                        src={photo.url} 
-                        className="h-full w-full object-cover" 
-                        alt={photo.filename}
-                        loading="lazy"
-                      />
+                      <img src={photo.displayUrl} className="h-full w-full object-cover" alt={photo.filename} loading="lazy" />
                       {photo.is_selected && (
                         <div className="absolute top-2 right-2 bg-green-500 text-white p-1 rounded-full shadow-lg">
                           <CheckCircle2 className="h-3 w-3" />

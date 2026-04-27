@@ -25,19 +25,19 @@ export const fetchPhotosFromDrive = async (folderId: string) => {
     if (!response.data.files) return [];
 
     return response.data.files.map((file: any) => {
-      // Thumbnail untuk Grid (Ukuran 400px - Ringan)
+      // Thumbnail untuk Grid (Ukuran 300px - Sangat Ringan & Terkompresi)
       const thumbnailUrl = file.thumbnailLink 
-        ? file.thumbnailLink.replace(/=s\d+$/, '=s400') 
-        : `https://lh3.googleusercontent.com/d/${file.id}=s400`;
+        ? file.thumbnailLink.replace(/=s\d+$/, '=s300-rw') // -rw untuk format WebP jika tersedia
+        : `https://lh3.googleusercontent.com/d/${file.id}=s300-rw`;
 
-      // High Res untuk Lightbox (Ukuran 1600px - Tajam)
+      // High Res untuk Lightbox (Ukuran 1200px - Cukup tajam tapi tetap terkompresi)
       const highResUrl = file.thumbnailLink 
-        ? file.thumbnailLink.replace(/=s\d+$/, '=s1600') 
-        : `https://lh3.googleusercontent.com/d/${file.id}=s1600`;
+        ? file.thumbnailLink.replace(/=s\d+$/, '=s1200-rw') 
+        : `https://lh3.googleusercontent.com/d/${file.id}=s1200-rw`;
 
       return {
         filename: file.name,
-        url: highResUrl, // Tetap simpan original untuk DB
+        url: highResUrl,
         thumbnailUrl: thumbnailUrl,
         driveId: file.id
       };

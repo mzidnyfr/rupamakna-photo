@@ -3,12 +3,6 @@ import {
   Search, Filter, MoreVertical, Download, Mail, Phone, 
   CheckCircle2, XCircle, Clock, Eye, ExternalLink, User, Calendar, MapPin, CreditCard
 } from 'lucide-react';
-<dyad-write path="src/pages/Bookings.tsx" description="Menambahkan modal detail pesanan untuk meninjau informasi klien dan bukti transfer secara lengkap.">
-import React, { useState } from 'react';
-import { 
-  Search, Filter, MoreVertical, Download, Mail, Phone, 
-  CheckCircle2, XCircle, Clock, Eye, ExternalLink, User, Calendar, MapPin, CreditCard
-} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Image as ImageIcon, Clock, ChevronRight, Loader2, Search, Lock, Calendar, Printer } from 'lucide-react';
+import { Plus, Image as ImageIcon, Clock, ChevronRight, Loader2, Search, Lock, Calendar, Printer, Activity, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Dialog, 
   DialogContent, 
@@ -125,59 +126,93 @@ const AdminGalleries = () => {
           </Dialog>
         </div>
 
-        <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-          <Input placeholder="Cari project..." className="pl-10" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-        </div>
+        <Tabs defaultValue="projects" className="w-full">
+          <TabsList className="bg-transparent border-b rounded-none w-full justify-start h-12 p-0 mb-6">
+            <TabsTrigger value="projects" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6 font-bold uppercase tracking-widest text-xs">Daftar Project</TabsTrigger>
+            <TabsTrigger value="status" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6 font-bold uppercase tracking-widest text-xs">Status Klien (Live)</TabsTrigger>
+          </TabsList>
 
-        <div className="grid grid-cols-1 gap-4">
-          {loading ? (
-            <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-stone-400" /></div>
-          ) : filteredGalleries.map((gallery) => (
-            <Link key={gallery.id} to={`/dashboard/galleries/${gallery.id}`}>
-              <Card className="hover:shadow-md transition-all border-none shadow-sm group">
-                <CardContent className="p-6">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className="h-12 w-12 bg-stone-100 rounded-sm flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors">
-                        <ImageIcon className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-lg text-gray-900">{gallery.client_name}</h3>
-                        <div className="flex items-center gap-3 mt-1">
-                          <span className="text-xs text-gray-500 flex items-center gap-1">
-                            <Calendar className="h-3 w-3" /> {new Date(gallery.created_at).toLocaleDateString('id-ID')}
-                          </span>
-                          {gallery.password && (
-                            <span className="text-xs text-amber-600 flex items-center gap-1 font-medium">
-                              <Lock className="h-3 w-3" /> Protected
-                            </span>
-                          )}
-                          {gallery.expires_at && (
-                            <span className="text-xs text-red-500 flex items-center gap-1 font-medium">
-                              <Clock className="h-3 w-3" /> Exp: {format(new Date(gallery.expires_at), 'dd MMM')}
-                            </span>
-                          )}
+          <TabsContent value="projects" className="space-y-6">
+            <div className="relative w-full md:w-96">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input placeholder="Cari project..." className="pl-10" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              {loading ? (
+                <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-stone-400" /></div>
+              ) : filteredGalleries.map((gallery) => (
+                <Link key={gallery.id} to={`/dashboard/galleries/${gallery.id}`}>
+                  <Card className="hover:shadow-md transition-all border-none shadow-sm group">
+                    <CardContent className="p-6">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-center gap-4 flex-1">
+                          <div className="h-12 w-12 bg-stone-100 rounded-sm flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors">
+                            <ImageIcon className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-lg text-gray-900">{gallery.client_name}</h3>
+                            <div className="flex items-center gap-3 mt-1">
+                              <span className="text-xs text-gray-500 flex items-center gap-1">
+                                <Calendar className="h-3 w-3" /> {new Date(gallery.created_at).toLocaleDateString('id-ID')}
+                              </span>
+                              {gallery.password && (
+                                <span className="text-xs text-amber-600 flex items-center gap-1 font-medium">
+                                  <Lock className="h-3 w-3" /> Protected
+                                </span>
+                              )}
+                              {gallery.expires_at && (
+                                <span className="text-xs text-red-500 flex items-center gap-1 font-medium">
+                                  <Clock className="h-3 w-3" /> Exp: {format(new Date(gallery.expires_at), 'dd MMM')}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-8 md:w-1/2 justify-end">
+                          <div className="text-center">
+                            <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Limit Edit</p>
+                            <p className="font-medium">{gallery.max_selection}</p>
+                          </div>
+                          <Badge variant="outline" className={gallery.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}>
+                            {gallery.status.toUpperCase()}
+                          </Badge>
+                          <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-gray-900 transition-colors" />
                         </div>
                       </div>
-                    </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </TabsContent>
 
-                    <div className="flex flex-wrap items-center gap-8 md:w-1/2 justify-end">
-                      <div className="text-center">
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Limit Edit</p>
-                        <p className="font-medium">{gallery.max_selection}</p>
+          <TabsContent value="status">
+            <div className="grid grid-cols-1 gap-4">
+              {filteredGalleries.map((gallery) => (
+                <Card key={gallery.id} className="border-none shadow-sm">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <Activity className="h-4 w-4 text-blue-500" />
+                        <span className="font-bold text-sm">{gallery.client_name}</span>
                       </div>
-                      <Badge variant="outline" className={gallery.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}>
-                        {gallery.status.toUpperCase()}
-                      </Badge>
-                      <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-gray-900 transition-colors" />
+                      <Badge className="bg-blue-50 text-blue-700 hover:bg-blue-50 border-none text-[10px]">SEDANG MEMILIH</Badge>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-[10px] uppercase tracking-widest font-bold text-gray-400">
+                        <span>Progres Seleksi</span>
+                        <span>12 / {gallery.max_selection} Foto</span>
+                      </div>
+                      <Progress value={(12 / gallery.max_selection) * 100} className="h-2" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </DashboardLayout>
   );

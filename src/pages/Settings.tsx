@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, MessageSquare, Calendar, Building, CreditCard, Globe, FileText } from 'lucide-react';
+import { Save, MessageSquare, Calendar, Building, CreditCard, Globe, FileText, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,6 +42,7 @@ const SettingsPage = () => {
           <TabsList className="bg-white border-b rounded-none w-full justify-start h-12 p-0">
             <TabsTrigger value="business" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6">Profil Bisnis</TabsTrigger>
             <TabsTrigger value="templates" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6">Template WhatsApp</TabsTrigger>
+            <TabsTrigger value="seo" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6">SEO Halaman Klien</TabsTrigger>
             <TabsTrigger value="integrations" className="rounded-none border-b-2 border-transparent data-[state=active]:border-stone-900 data-[state=active]:bg-transparent px-6">Integrasi</TabsTrigger>
           </TabsList>
 
@@ -71,6 +72,25 @@ const SettingsPage = () => {
                 <div className="space-y-2">
                   <Label>Pesan Pengingat / Reminder</Label>
                   <Textarea className="min-h-[120px]" value={templates.reminder} onChange={e => setTemplates({...templates, reminder: e.target.value})} />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="seo" className="pt-6 space-y-6">
+            <Card className="border-none shadow-sm">
+              <CardHeader>
+                <CardTitle>SEO & Metadata</CardTitle>
+                <CardDescription>Atur bagaimana link galeri muncul saat dibagikan di WhatsApp atau media sosial.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Default Meta Title</Label>
+                  <Input placeholder="Contoh: Galeri Foto {clientName} | Rupamakna" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Default Meta Description</Label>
+                  <Textarea placeholder="Contoh: Lihat dan pilih foto terbaik Anda di galeri resmi Rupamakna Creative." />
                 </div>
               </CardContent>
             </Card>

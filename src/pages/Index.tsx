@@ -1,7 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowRight, Camera, GraduationCap, Image as ImageIcon, Video, Instagram, Globe, CreditCard, Zap, CheckCircle2, Quote, FileText, Star, HelpCircle } from 'lucide-react';
+import { 
+  ArrowRight, 
+  Camera, 
+  GraduationCap, 
+  Star, 
+  HelpCircle, 
+  Quote, 
+  Image as ImageIcon // Dijadikan fallback icon default
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { VENDORS } from '@/data/vendors';
@@ -11,7 +19,8 @@ import philosophyBg from '@/assets/philosophy_bg.png';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const Index = () => {
-  const vendorIcons: Record<string, any> = {
+  // Mendaftarkan tipe data Record dengan fallback yang jelas
+  const vendorIcons: Record<string, React.ComponentType<any>> = {
     'rm-capture': Camera,
     'rupamakna': GraduationCap,
   };
@@ -22,8 +31,17 @@ const Index = () => {
     { name: 'Emma Wilson', role: 'Corporate Client', text: 'Invoice otomatis dan pengingat WA sangat membantu koordinasi tim kami. Highly recommended!' },
   ];
 
+  // Fungsi utilitas untuk kelancaran scroll internal ke ID section
+  const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-white selection:bg-stone-900 selection:text-white">
+    <div className="min-h-screen bg-white selection:bg-stone-900 selection:text-white scroll-smooth">
       <Helmet>
         <title>Rupamakna Creative | Jasa Fotografi & Videografi Ponorogo</title>
         <meta name="description" content="Sistem booking online resmi Rupamakna Creative. Abadikan momen Wedding, Graduation, dan Portrait Anda dengan kualitas terbaik di Ponorogo." />
@@ -45,7 +63,12 @@ const Index = () => {
             <Link to="/dashboard">
               <Button variant="ghost" className="text-xs font-bold uppercase tracking-widest text-stone-500 hover:text-stone-900">Admin Portal</Button>
             </Link>
-            <Button className="bg-stone-900 text-white rounded-none px-8 hidden md:flex uppercase tracking-widest text-[10px] font-bold h-10">Hubungi Kami</Button>
+            {/* Mengarahkan tombol hubungi kami langsung ke kontak footer atau eksternal WA */}
+            <a href="#contact" onClick={(e) => handleScroll(e, 'contact')}>
+              <Button className="bg-stone-900 text-white rounded-none px-8 hidden md:flex uppercase tracking-widest text-[10px] font-bold h-10 hover:bg-stone-800 transition-colors">
+                Hubungi Kami
+              </Button>
+            </a>
           </div>
         </div>
       </nav>
@@ -66,12 +89,12 @@ const Index = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <a href="#services">
+              <a href="#services" onClick={(e) => handleScroll(e, 'services')}>
                 <Button size="lg" className="bg-stone-900 text-white rounded-none px-12 h-16 text-sm font-bold uppercase tracking-widest group">
                   Mulai Reservasi <ArrowRight className="ml-3 h-5 w-5 group-hover:translate-x-2 transition-transform" />
                 </Button>
               </a>
-              <a href="#portfolio">
+              <a href="#portfolio" onClick={(e) => handleScroll(e, 'portfolio')}>
                 <Button size="lg" variant="outline" className="rounded-none px-12 h-16 text-sm font-bold uppercase tracking-widest border-stone-200 hover:bg-stone-50">
                   View Portfolio
                 </Button>
@@ -139,7 +162,7 @@ const Index = () => {
               {testimonials.map((t, i) => (
                 <Card key={i} className="p-8 border-none shadow-sm bg-white rounded-none">
                   <div className="flex gap-1 mb-6">
-                    {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 fill-stone-900 text-stone-900" />)}
+                    {[...Array(5)].map((_, idx) => <Star key={idx} className="h-4 w-4 fill-stone-900 text-stone-900" />)}
                   </div>
                   <p className="text-stone-600 italic font-light leading-relaxed mb-8">"{t.text}"</p>
                   <div>
@@ -162,7 +185,8 @@ const Index = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               {Object.entries(VENDORS).map(([id, vendor]) => {
-                const Icon = vendorIcons[id];
+                // Perbaikan fatal: gunakan Fallback Icon (ImageIcon) jika ID tidak terdaftar
+                const Icon = vendorIcons[id] || ImageIcon;
                 return (
                   <Link key={id} to={`/book/${id}`} className="group">
                     <div className="h-full bg-stone-50 p-12 rounded-none border border-transparent hover:border-stone-900 hover:bg-white hover:shadow-2xl transition-all duration-700 flex flex-col relative overflow-hidden">
@@ -224,7 +248,7 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-white py-24">
+      <footer id="contact" className="bg-stone-900 text-white py-24">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20">
             <div className="space-y-8">
@@ -236,20 +260,21 @@ const Index = () => {
             <div className="space-y-8">
               <h4 className="font-bold uppercase tracking-[0.3em] text-[10px] text-stone-500">Kontak</h4>
               <ul className="space-y-4 text-stone-200 font-light text-sm">
-                <li className="hover:text-white transition-colors cursor-pointer">0852-3511-1741</li>
-                <li className="hover:text-white transition-colors cursor-pointer">hello@rupamakna.cr</li>
+                <li><a href="https://wa.me/6285235111741" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">0852-3511-1741</a></li>
+                <li><a href="mailto:hello@rupamakna.cr" className="hover:text-white transition-colors">hello@rupamakna.cr</a></li>
               </ul>
             </div>
             <div className="space-y-8">
               <h4 className="font-bold uppercase tracking-[0.3em] text-[10px] text-stone-500">Social Media</h4>
               <ul className="space-y-4 text-stone-200 font-light text-sm">
-                <li className="hover:text-white transition-colors cursor-pointer">Instagram: @rupamakna</li>
-                <li className="hover:text-white transition-colors cursor-pointer">Instagram: @rm.capture</li>
+                <li><a href="https://instagram.com/rupamakna" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram: @rupamakna</a></li>
+                <li><a href="https://instagram.com/rm.capture" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram: @rm.capture</a></li>
               </ul>
             </div>
           </div>
           <div className="pt-12 border-t border-stone-800 text-center">
-            <p className="text-stone-600 text-[9px] uppercase tracking-[0.6em]">© 2024 RUPAMAKNA CREATIVE STUDIO — Timelessly Captured</p>
+            {/* Dinamisasi tahun saat ini */}
+            <p className="text-stone-600 text-[9px] uppercase tracking-[0.6em]">© {new Date().getFullYear()} RUPAMAKNA CREATIVE STUDIO — Timelessly Captured</p>
           </div>
         </div>
       </footer>

@@ -2,24 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { 
-  ArrowRight, 
-  Camera, 
-  GraduationCap, 
-  Star, 
-  HelpCircle, 
-  Quote, 
-  Image as ImageIcon // Dijadikan fallback icon default
+  ArrowRight, Camera, GraduationCap, Star, HelpCircle, 
+  Quote, Instagram, Mail, Phone, MapPin, Zap, Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { VENDORS } from '@/data/vendors';
 import PortfolioGrid from '@/components/PortfolioGrid';
-import logoRm from '@/assets/logo_rm_capture.png';
-import philosophyBg from '@/assets/philosophy_bg.png';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const Index = () => {
-  // Mendaftarkan tipe data Record dengan fallback yang jelas
   const vendorIcons: Record<string, React.ComponentType<any>> = {
     'rm-capture': Camera,
     'rupamakna': GraduationCap,
@@ -31,7 +23,6 @@ const Index = () => {
     { name: 'Emma Wilson', role: 'Corporate Client', text: 'Invoice otomatis dan pengingat WA sangat membantu koordinasi tim kami. Highly recommended!' },
   ];
 
-  // Fungsi utilitas untuk kelancaran scroll internal ke ID section
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     const element = document.getElementById(id);
@@ -45,25 +36,27 @@ const Index = () => {
       <Helmet>
         <title>Rupamakna Creative | Jasa Fotografi & Videografi Ponorogo</title>
         <meta name="description" content="Sistem booking online resmi Rupamakna Creative. Abadikan momen Wedding, Graduation, dan Portrait Anda dengan kualitas terbaik di Ponorogo." />
-        <meta property="og:title" content="Rupamakna Creative - Timelessly Captured" />
-        <meta property="og:description" content="Layanan fotografi dan videografi profesional untuk berbagai kebutuhan momen berharga Anda." />
       </Helmet>
 
       {/* Navigation */}
       <nav className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={logoRm} alt="RM Capture Logo" className="h-12 w-auto invert brightness-0" />
-            <div className="hidden sm:flex flex-col border-l pl-3 border-stone-200">
+            <div className="bg-stone-900 p-2 rounded-lg">
+              <Camera className="h-6 w-6 text-white" />
+            </div>
+            <div className="flex flex-col border-l pl-3 border-stone-200">
               <span className="text-sm font-bold tracking-tight leading-none">RUPAMAKNA</span>
               <span className="text-[8px] font-medium tracking-[0.3em] text-stone-500 uppercase">Creative Studio</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <Link to="/gallery/login">
+              <Button variant="ghost" className="text-xs font-bold uppercase tracking-widest text-stone-500 hover:text-stone-900">Client Gallery</Button>
+            </Link>
             <Link to="/dashboard">
               <Button variant="ghost" className="text-xs font-bold uppercase tracking-widest text-stone-500 hover:text-stone-900">Admin Portal</Button>
             </Link>
-            {/* Mengarahkan tombol hubungi kami langsung ke kontak footer atau eksternal WA */}
             <a href="#contact" onClick={(e) => handleScroll(e, 'contact')}>
               <Button className="bg-stone-900 text-white rounded-none px-8 hidden md:flex uppercase tracking-widest text-[10px] font-bold h-10 hover:bg-stone-800 transition-colors">
                 Hubungi Kami
@@ -105,15 +98,6 @@ const Index = () => {
 
         {/* Philosophy Section */}
         <section className="py-32 bg-stone-900 text-white relative overflow-hidden">
-          <div className="absolute inset-0 opacity-20">
-            <img 
-              src={philosophyBg} 
-              alt="Filosofi Rupamakna Creative" 
-              className="w-full h-full object-cover grayscale" 
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
           <div className="max-w-4xl mx-auto px-6 relative z-10">
             <Quote className="h-12 w-12 text-stone-500 mb-10 opacity-50" />
             <div className="space-y-8 text-xl md:text-2xl font-light leading-relaxed tracking-wide italic text-stone-200">
@@ -185,7 +169,6 @@ const Index = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               {Object.entries(VENDORS).map(([id, vendor]) => {
-                // Perbaikan fatal: gunakan Fallback Icon (ImageIcon) jika ID tidak terdaftar
                 const Icon = vendorIcons[id] || ImageIcon;
                 return (
                   <Link key={id} to={`/book/${id}`} className="group">
@@ -252,7 +235,9 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20">
             <div className="space-y-8">
-              <img src={logoRm} alt="RM Capture Logo" className="h-16 w-auto" loading="lazy" />
+              <div className="bg-stone-800 p-3 rounded-lg w-fit">
+                <Camera className="h-8 w-8 text-white" />
+              </div>
               <p className="text-stone-400 font-light leading-relaxed text-sm">
                 Jl. Indragiri, RT 01 / RW 01, Dukuh Masaran, Desa Nambak, Kec. Bungkal, Kab. Ponorogo, Jawa Timur.
               </p>
@@ -273,7 +258,6 @@ const Index = () => {
             </div>
           </div>
           <div className="pt-12 border-t border-stone-800 text-center">
-            {/* Dinamisasi tahun saat ini */}
             <p className="text-stone-600 text-[9px] uppercase tracking-[0.6em]">© {new Date().getFullYear()} RUPAMAKNA CREATIVE STUDIO — Timelessly Captured</p>
           </div>
         </div>
